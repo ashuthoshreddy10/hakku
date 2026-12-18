@@ -141,7 +141,7 @@ Resources:
             NoncurrentVersionExpiration: {NoncurrentDays: 1}
       CorsConfiguration:
         CorsRules:
-          - AllowedMethods: [PUT]
+          - AllowedMethods: [POST]   # presigned POST uploads from the browser
             AllowedOrigins: [!Ref AllowedOrigin]
             AllowedHeaders: ["*"]
             MaxAge: 3000
@@ -231,6 +231,7 @@ Resources:
       Events:
         Get:     {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: GET,  Path: "/r/cases/{id}",         Auth: {Authorizer: NONE}}}
         Consent: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/r/cases/{id}/consent", Auth: {Authorizer: NONE}}}
+        Answers: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/r/cases/{id}/answers", Auth: {Authorizer: NONE}}}
         Upload:  {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/r/cases/{id}/evidence", Auth: {Authorizer: NONE}}}
         Submit:  {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/r/cases/{id}/submit",  Auth: {Authorizer: NONE}}}
         Confirm: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/r/cases/{id}/confirm", Auth: {Authorizer: NONE}}}

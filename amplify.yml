@@ -1,0 +1,29 @@
+version: 1
+applications:
+  - appRoot: web
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            - npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - "**/*"
+      cache:
+        paths:
+          - node_modules/**/*
+      customHeaders:
+        - pattern: "**/*"
+          headers:
+            - key: Referrer-Policy
+              value: no-referrer
+            - key: X-Content-Type-Options
+              value: nosniff
+            - key: X-Frame-Options
+              value: DENY
+            - key: Permissions-Policy
+              value: "camera=(), geolocation=(), microphone=(self)"

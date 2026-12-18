@@ -423,3 +423,39 @@ def test_confirm_not_built_yet(aws):
     assert call(aws["rider"].handler, rider_event("POST /r/cases/{id}/confirm", cid, tok, {}))[0] == 501
 
 
+
+
+# -- intake answers ---------------------------------------------------------------------------
+
+ANSWERS = {"work_state": "TG", "platform": "zomato", "action_type": "full_block",
+           "earlier_warning_reported": "no", "registration_status": "dont_know"}
+
+
+def test_answers_stored_as_rider_facts(aws):
+    cid, tok = consented_case(aws)
+    code, b = call(aws["rider"].handler, rider_event("POST /r/cases/{id}/answers", cid, tok, ANSWERS))
+    assert code == 200 and b["answers"] == ANSWERS and b["answers_complete"] is True
+    facts = {f["name"]: f for f in aws["store"].items(cid, "FACT#")}
+    assert facts["earlier_warning_reported"]["value"] == "no"
+    assert facts["platform"]["source"] == "rider_answer"
+    assert aws["store"].verify(cid)["ok"]
+
+
+def test_answers_partial_then_complete(aws):
+    cid, tok = consented_case(aws)
+    _, b = call(aws["rider"].handler, rider_event("POST /r/cases/{id}/answers", cid, tok, {"work_state": "TG"}))
+    assert b["answers_complete"] is False
+    _, b = call(aws["rider"].handler, rider_event("POST /r/cases/{id}/answers", cid, tok,
+                                                  {k: v for k, v in ANSWERS.items() if k != "work_state"}))
+    assert b["answers_complete"] is True
+
+
+@pytest.mark.parametrize("bad", [{"platform": "myspace"}, {"salary": "1"}, {}])
+def test_answers_validated(aws, bad):
+    cid, tok = consented_case(aws)
+    assert call(aws["rider"].handler, rider_event("POST /r/cases/{id}/answers", cid, tok, bad))[0] == 400
+
+
+def test_answers_need_consent(aws):
+    cid, tok = new_case(aws)
+    assert call(aws["rider"].handler, rider_event("POST /r/cases/{id}/answers", cid, tok, ANSWERS))[0] == 409

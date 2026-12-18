@@ -3,6 +3,7 @@
 Routes
   GET  /r/cases/{id}            case view for the rider (no storage keys, no other case)
   POST /r/cases/{id}/consent    consent + union authorisation + languages -> status intake
+  POST /r/cases/{id}/answers    rider's answers to the intake questions
   POST /r/cases/{id}/evidence   presigned POST for one file (type and size enforced by S3)
   POST /r/cases/{id}/submit     start the pipeline -> status processing
   POST /r/cases/{id}/confirm    rider confirms facts (built with the pipeline; 501 for now)
@@ -78,7 +79,25 @@ def authorise(event) -> dict:
 
 # -- views ----------------------------------------------------------------------
 
-def rider_view(meta: dict, evidence: list[dict]) -> dict:
+ANSWER_CHOICES = {
+    "work_state": {"TG", "other"},
+    "platform": {"zomato", "swiggy", "zepto", "blinkit", "uber", "ola", "rapido", "other"},
+    "action_type": {"full_block", "temporary_suspension", "fewer_orders", "payouts_held", "not_sure"},
+    "earlier_warning_reported": {"yes", "no", "not_sure"},
+    "registration_status": {"registered", "not_registered", "dont_know"},
+}
+
+
+def view(case_id: str) -> dict:
+    items = store().items(case_id)
+    meta = next(i for i in items if i["SK"] == "META")
+    evidence = [i for i in items if i["SK"].startswith("EVIDENCE#")]
+    answers = {i["name"]: i["value"] for i in items
+               if i["SK"].startswith("FACT#") and i.get("source") == "rider_answer"}
+    return rider_view(meta, evidence, answers)
+
+
+def rider_view(meta: dict, evidence: list[dict], answers: dict | None = None) -> dict:
     return {
         "case_id": meta["caseId"],
         "status": meta["status"],
@@ -87,6 +106,9 @@ def rider_view(meta: dict, evidence: list[dict]) -> dict:
         "badge": CONSENT["languages"]["en"]["synthetic_badge"] if meta.get("synthetic") else None,
         "language": meta.get("language"),
         "consent_recorded": bool(meta.get("consentAt")),
+        "rider_languages": meta.get("riderLanguages"),
+        "answers": answers or {},
+        "answers_complete": set(ANSWER_CHOICES) <= set(answers or {}),
         "consent": None if meta.get("consentAt") else {"version": CONSENT["version"], **CONSENT["languages"]["en"]},
         "evidence": [{
             "evidence_id": e["evidenceId"], "type": e["type"], "label": E.EVIDENCE_TYPES[e["type"]],
@@ -106,7 +128,7 @@ def rider_view(meta: dict, evidence: list[dict]) -> dict:
 
 def get_case(event):
     meta = authorise(event)
-    return respond(200, rider_view(meta, store().evidence(meta["caseId"])))
+    return respond(200, view(meta["caseId"]))
 
 
 def consent(event):
@@ -136,7 +158,32 @@ def consent(event):
                                  "riderLanguages": sorted(set(rider_langs))})
     except ConflictError as e:
         raise HttpError(409, "consent already recorded") from e
-    return respond(200, rider_view(store().meta(meta["caseId"]), store().evidence(meta["caseId"])))
+    return respond(200, view(meta["caseId"]))
+
+
+def answers(event):
+    """Rider's own answers to the intake questions. Stored as rider-stated facts; shown
+    again on the confirmation screen before the rule engine uses them."""
+    meta = authorise(event)
+    if meta["status"] != S.INTAKE:
+        raise HttpError(409, "answers can be changed only before submission")
+    b = body(event)
+    unknown = set(b) - set(ANSWER_CHOICES)
+    if unknown:
+        raise HttpError(400, f"unknown questions: {sorted(unknown)}")
+    for name, value in b.items():
+        if value not in ANSWER_CHOICES[name]:
+            raise HttpError(400, f"{name}: choose one of {sorted(ANSWER_CHOICES[name])}")
+    if not b:
+        raise HttpError(400, "no answers given")
+    case_id, now = meta["caseId"], iso(utcnow())
+    puts = [{"item": {"PK": f"CASE#{case_id}", "SK": f"FACT#{name}", "name": name, "value": value,
+                      "source": "rider_answer", "sourceEvidenceId": "rider_answer", "confirmed": True,
+                      "answeredAt": now, "expiresAt": meta.get("expiresAt")}}
+            for name, value in sorted(b.items())]
+    store().record(case_id, actor="rider", action="answers_recorded", expect_status=S.INTAKE,
+                   data=dict(sorted(b.items())), puts=puts)
+    return respond(200, view(case_id))
 
 
 def request_upload(event):
@@ -194,7 +241,7 @@ def submit(event):
         raise HttpError(409, "case already submitted") from e
     sfn().start_execution(stateMachineArn=os.environ["STATE_MACHINE_ARN"], name=f"{case_id}-1",
                           input=f'{{"case_id": "{case_id}"}}')
-    return respond(202, rider_view(store().meta(case_id), store().evidence(case_id)))
+    return respond(202, view(case_id))
 
 
 def confirm(event):
@@ -205,6 +252,7 @@ def confirm(event):
 ROUTES = {
     "GET /r/cases/{id}": get_case,
     "POST /r/cases/{id}/consent": consent,
+    "POST /r/cases/{id}/answers": answers,
     "POST /r/cases/{id}/evidence": request_upload,
     "POST /r/cases/{id}/submit": submit,
     "POST /r/cases/{id}/confirm": confirm,

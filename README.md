@@ -27,7 +27,8 @@ Built for WeMakeDevs Winter Hacks 2026 (AWS). All work in this repository was do
 | SAM stack (DynamoDB, S3 Object Lock + KMS, Cognito, HTTP API, Step Functions, Scheduler) | Written; passes `cfn-lint` and `sam validate --lint`; `sam build` succeeds; **not yet deployed** |
 | Step Functions pipeline with two human pauses | Definition written; extraction, transcription, drafting, verifier and scheduling steps are **stubs** |
 | Fact confirmation, caseworker approval, filing acknowledgement routes | Return 501 until the pipeline is built |
-| Frontend | Not started |
+| Rider intake screens (language, consent, questions, upload + voice note, sent) in Telugu, Hindi, English | **Built**; walked end to end in headless Chromium against the local preview; not yet run against the deployed API |
+| Caseworker console | Not started |
 
 ## Legal basis and what is verified
 
@@ -70,6 +71,10 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
+```bash
+cd web && npx vitest run
+```
+
 Until G.O.Ms.No.18 is read, tests check **mechanics only**: deadline amounts come from a
 fixture rule pack with deliberately non-legal values, and holidays from fixture calendars.
 A banned-words test scans all wording, the rule pack and engine output for "illegal",
@@ -106,6 +111,31 @@ Before deploying: confirm the Bedrock inference-profile IDs in the console (temp
 parameters `ExtractModelId`, `DraftModelId`, `FallbackModelId`). The evidence bucket uses
 Object Lock in **compliance mode** for the demo: locked objects cannot be deleted by
 anyone until retention ends, so the bucket is retained on stack deletion.
+
+### Web app (`web/`)
+
+Rider flow: choose language, consent and union authorisation, five short questions
+(including "any earlier warning?"), add screenshots and a voice note, send. Each file is
+hashed on the phone, uploaded straight to S3, and shown as locked once the server has
+sealed it, with the first characters of its fingerprint.
+
+```bash
+cd web && npm ci && npm run dev
+```
+
+With `VITE_API_URL` unset, the app runs a **local preview**: an in-browser stand-in for
+the API, with a banner saying no backend is connected. Set `VITE_API_URL` to the stack's
+`ApiUrl` output to use the real API.
+
+- The rider link's token is moved from the URL fragment into session storage and removed
+  from the address bar on load.
+- Telugu and Hindi interface strings are **draft translations**; have a fluent speaker
+  review them. The legal consent text is English-only until reviewed translations exist,
+  and the screen says so.
+- Amplify Hosting: `amplify.yml` builds `web/`. Add a rewrite rule in the Amplify console
+  so `/r/<case>` serves `index.html`: source
+  `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>`,
+  target `/index.html`, type `200 (Rewrite)`.
 
 ### Intake design
 
