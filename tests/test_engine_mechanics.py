@@ -297,3 +297,10 @@ def test_default_engine_loads_bundled_data(srinu):
     assert r["rule_pack"]["id"] == "tg-act21-2026"
     # bundled calendars are unverified, so every computed deadline says so
     assert all(not d["calendar_verified"] for d in r["deadlines"] if d["status"] == "computed")
+
+
+def test_overridable_checks_are_marked(srinu):
+    from hakku_rules.engine import evaluate
+    checks = {c["id"]: c for c in evaluate(srinu)["checks"]}
+    assert checks["notice_language"].get("overridable") is True
+    assert "overridable" not in checks["seven_day_notice"]

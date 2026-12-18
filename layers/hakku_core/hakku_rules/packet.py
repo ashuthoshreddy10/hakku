@@ -63,7 +63,8 @@ def build(result: dict, facts: dict) -> dict:
                     f"in the material the rider provided.")
     what.append(f"The restriction took effect on {effective}." if effective
                 else "The date the restriction took effect was not stated in the material provided.")
-    what.append(f'The reason given was: "{reason}".' if reason
+    end = "" if reason and reason.rstrip()[-1:] in ".!?" else "."
+    what.append(f'The reason given was: "{reason}"{end}' if reason
                 else "No reason was found in the material the rider provided.")
     claimed = result.get("claimed_exception")
     if claimed:

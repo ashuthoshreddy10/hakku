@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { api, createPreviewCase, isMock } from "./lib/api.js";
 import { LANGS, LANG_NAMES, translator } from "./lib/i18n.js";
-import { ConsentScreen, LanguageScreen, QuestionsScreen, SentScreen, UploadScreen } from "./screens/Rider.jsx";
+import { ConfirmScreen, ConsentScreen, LanguageScreen, QuestionsScreen, SentScreen, UploadScreen } from "./screens/Rider.jsx";
 
 // The rider link is /r/<caseId>#t=<token>. The token is moved into sessionStorage and
 // removed from the address bar at once, so it is not left on screen or in history.
@@ -18,8 +18,14 @@ function readLink() {
   return { id, token: sessionStorage.getItem(key) };
 }
 
+const CaseworkerApp = lazy(() => import("./screens/Caseworker.jsx"));
+
 export default function App() {
   const [link] = useState(readLink);
+  if (window.location.pathname === "/cw" || window.location.pathname.startsWith("/cw/")) {
+    document.documentElement.lang = "en";
+    return <Suspense fallback={<div className="spinner" />}><CaseworkerApp /></Suspense>;
+  }
   if (!link) return <Home />;
   return <Rider link={link} />;
 }
@@ -73,8 +79,10 @@ function Rider({ link }) {
     body = <QuestionsScreen t={t} data={data} link={link} onDone={(d) => { setData(d); setEditAnswers(false); }} />;
   } else if (data.status === "intake") {
     body = <UploadScreen t={t} data={data} link={link} onChange={setData} onEditAnswers={() => setEditAnswers(true)} />;
+  } else if (data.status === "waiting_for_rider_confirmation" && data.confirm && !data.facts_confirmed) {
+    body = <ConfirmScreen t={t} data={data} link={link} onDone={setData} />;
   } else {
-    body = <SentScreen t={t} data={data} />;
+    body = <SentScreen t={t} data={data} onPoll={load} />;
   }
 
   return (
@@ -121,6 +129,7 @@ function Home() {
         ) : (
           <p>Open the link your union sent you.</p>
         )}
+        <p className="fine"><a href="/cw">Caseworker console</a></p>
       </section>
     </Shell>
   );

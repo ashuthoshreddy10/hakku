@@ -111,7 +111,7 @@ def confirm_view(items: list[dict], evidence: list[dict]) -> dict:
     urls = {e["evidenceId"]: s3().generate_presigned_url(
                 "get_object", ExpiresIn=VIEW_URL_SECONDS,
                 Params={"Bucket": bucket, "Key": e["s3Key"], "VersionId": e["versionId"]})
-            for e in evidence if e["state"] == "sealed" and e["type"] != "voice_note"}
+            for e in evidence if e["state"] == "sealed" and e["type"] != "voice_note" and not e.get("duplicateOf")}
     proposals = [{"name": p["SK"].split("#", 1)[1],
                   **{k: p.get(k) for k in ("value", "source_evidence_id", "quote", "confidence", "note", "alternatives")}}
                  for p in items if p["SK"].startswith("PROPOSAL#") and not p["SK"].startswith("PROPOSAL#_")]

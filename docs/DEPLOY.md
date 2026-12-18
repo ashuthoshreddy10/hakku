@@ -1,9 +1,9 @@
 # Deploying Hakku (ap-south-1)
 
-What this deploys today: the intake backend (rider API, caseworker API, seal-on-arrival,
-event chain) and the Step Functions pipeline, whose extraction, transcription, drafting
-and scheduling steps are still stubs. Bedrock and SES are not called yet, so model access
-is not needed for this deploy.
+What this deploys: the rider and caseworker APIs, seal-on-arrival with Object Lock, the
+hash-chained event log, and the Step Functions pipeline (Bedrock evidence reading,
+Transcribe, rider confirmation, rule engine, packet + verifier, caseworker approval,
+EventBridge Scheduler reminders). Nothing in it files a complaint.
 
 ## 1. Tools and credentials
 
@@ -12,6 +12,13 @@ is not needed for this deploy.
   Lambda, API Gateway, DynamoDB, S3, KMS, Cognito, Step Functions, EventBridge and
   EventBridge Scheduler. Prefer short-lived credentials (IAM Identity Center or
   `aws sts get-session-token`) over long-lived access keys.
+
+- Bedrock model access in ap-south-1 for the models named by the `ExtractModelId`,
+  `FallbackModelId` and `DraftModelId` parameters. Bedrock console -> Model access. The
+  defaults are India (`in.`) cross-Region inference profile IDs; **confirm the exact IDs in
+  the console** and pass the real ones as parameter overrides if they differ. Without model
+  access the pipeline still runs: files fall back to manual entry by the rider and the
+  English packet stands without a translation.
 
 Check you are in the right account:
 
@@ -33,7 +40,12 @@ sam deploy
 confirm the change set. Note the outputs: `ApiUrl`, `UserPoolId`, `UserPoolClientId`,
 `EvidenceBucketName`, `CasesTableName`.
 
-## 3. A caseworker login (for the console, once built)
+Optional reminder e-mails: SES in ap-south-1 is in sandbox mode, so verify both addresses
+first, then add `ReminderEmail=<caseworker address> SesFrom=<verified sender>` to the
+parameter overrides. Without them, reminders are still recorded on the case and shown in
+the console.
+
+## 3. A caseworker login
 
 ```bash
 aws cognito-idp admin-create-user --region ap-south-1 --user-pool-id <UserPoolId> --username <email>
@@ -47,7 +59,8 @@ aws cognito-idp admin-add-user-to-group --region ap-south-1 --user-pool-id <User
 
 1. Amplify console (ap-south-1) -> Create new app -> GitHub -> this repo, branch `main`.
    Amplify reads `amplify.yml` (app root `web`); confirm the monorepo root is `web`.
-2. Environment variable: `VITE_API_URL` = the `ApiUrl` output.
+2. Environment variables: `VITE_API_URL` = the `ApiUrl` output, `VITE_USER_POOL_ID` =
+   `UserPoolId`, `VITE_USER_POOL_CLIENT_ID` = `UserPoolClientId`.
 3. Rewrites and redirects -> add: source
    `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>`,
    target `/index.html`, type `200 (Rewrite)`.
@@ -60,19 +73,23 @@ sam deploy --parameter-overrides Stage=demo ObjectLockMode=COMPLIANCE ObjectLock
 
 ## 5. Try it
 
-The caseworker console is not built yet; create a synthetic case from the command line:
+Open `https://main.<id>.amplifyapp.com/cw`, sign in (the first sign-in asks for a new
+password), and create a case. The rider link is shown once. (Or from the command line:
+`python scripts/new_case.py --stack hakku-demo --label "Srinu demo" --app-url ...`.)
 
-```bash
-python scripts/new_case.py --stack hakku-demo --label "Srinu demo" --app-url https://main.<id>.amplifyapp.com
-```
-
-Open the printed link on a phone, go through consent, questions and uploads. Then check:
+Open the link on a phone: consent, questions, uploads, "Send to union". After the files are
+read, the rider checks each suggested fact and confirms. The case then appears in the
+console for review: identity check, a view on each judgment item, approve (ready for
+filing), and, after you file outside Hakku, record the acknowledgement. Synthetic cases get
+a demo reminder about two minutes after approval. Then check:
 
 - S3 console -> evidence bucket -> `cases/<case>/evidence/...` -> a version shows
   Object Lock retention (compliance, 1 day).
 - DynamoDB -> cases table -> items `CASE#<case>`: `EVIDENCE#...` with `sha256`,
   `EVENT#000001...` with `hash` and `prev_hash`.
-- Step Functions -> the execution named `<case>-1` after "Send to union".
+- Step Functions -> the execution named `<case>-1` after "Send to union": it pauses at
+  `WaitForRiderConfirmation` and `WaitForCaseworkerApproval`.
+- EventBridge Scheduler -> schedule group `hakku-deadlines-demo` after approval.
 
 ## Teardown
 

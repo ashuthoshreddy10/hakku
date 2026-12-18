@@ -1,0 +1,2607 @@
+{
+ "generated_by": "scripts/make_preview_fixture.py",
+ "case_id": "c_0994f572b3e849d79dde",
+ "review": {
+  "case": {
+   "status": "waiting_for_caseworker_review",
+   "synthetic": true,
+   "label": "Srinu (dramatised)",
+   "createdBy": "caseworker:preview-caseworker",
+   "linkExpiresAt": "2026-12-21T11:41:31.990361Z",
+   "expiresAt": 1798198891,
+   "caseId": "c_0994f572b3e849d79dde",
+   "createdAt": "2026-12-18T11:41:31.990361Z",
+   "updatedAt": "2026-12-18T11:41:32.455522Z",
+   "eventSeq": 13,
+   "lastEventHash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309",
+   "consentAt": "2026-12-18T11:41:32.005527Z",
+   "unionAuthorisationAt": "2026-12-18T11:41:32.005527Z",
+   "consentVersion": "consent-v1",
+   "language": "te",
+   "riderLanguages": [
+    "te"
+   ],
+   "submittedAt": "2026-12-18T11:41:32.111578Z",
+   "pausedFor": "caseworker_approval",
+   "pausedAt": "2026-12-18T11:41:32.451263Z",
+   "riderConfirmedAt": "2026-12-18T11:41:32.216209Z",
+   "rulesDigest": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+   "nextDeadline": "2027-01-08"
+  },
+  "status_label": "Waiting for caseworker review",
+  "evidence": [
+   {
+    "evidenceId": "ev_6919d16e50c3",
+    "type": "block_notice",
+    "contentType": "image/png",
+    "state": "sealed",
+    "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+    "size": 70,
+    "sealedAt": "2026-12-18T11:41:32.088429Z",
+    "lockMode": "COMPLIANCE",
+    "retainUntil": "2026-12-19T11:41:32.086078Z",
+    "duplicateOf": null,
+    "matchesDeviceHash": null,
+    "rejectReason": null,
+    "view_url": null
+   }
+  ],
+  "facts": {
+   "action_type": {
+    "name": "action_type",
+    "value": "full_block",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "claimed_exception": {
+    "name": "claimed_exception",
+    "value": "none",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "none",
+    "changedFromProposal": false
+   },
+   "earlier_warning_reported": {
+    "name": "earlier_warning_reported",
+    "value": "no",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "effective_datetime": {
+    "name": "effective_datetime",
+    "value": "2026-12-31T21:45",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "2026-12-31T21:40",
+    "changedFromProposal": true
+   },
+   "final_decision_present": {
+    "name": "final_decision_present",
+    "value": false,
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "rider_statement",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": false,
+    "changedFromProposal": false
+   },
+   "notice_datetime": {
+    "name": "notice_datetime",
+    "value": "2026-12-31T21:40",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "2026-12-31T21:40",
+    "changedFromProposal": false
+   },
+   "notice_language": {
+    "name": "notice_language",
+    "value": "en",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "en",
+    "changedFromProposal": false
+   },
+   "notice_present": {
+    "name": "notice_present",
+    "value": true,
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": true,
+    "changedFromProposal": false
+   },
+   "platform": {
+    "name": "platform",
+    "value": "other",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "reason_text": {
+    "name": "reason_text",
+    "value": "Your account has been deactivated due to multiple customer complaints.",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "Your account has been deactivated due to multiple customer complaints.",
+    "changedFromProposal": false
+   },
+   "registration_status": {
+    "name": "registration_status",
+    "value": "registered",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "work_state": {
+    "name": "work_state",
+    "value": "TG",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   }
+  },
+  "proposals": {
+   "claimed_exception": {
+    "name": "claimed_exception",
+    "value": "none",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "",
+    "confidence": "high",
+    "alternatives": []
+   },
+   "effective_datetime": {
+    "name": "effective_datetime",
+    "value": "2026-12-31T21:40",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "31 Dec, 9:40 PM",
+    "confidence": "low",
+    "note": "No separate start time shown; assumed the block started when the message came.",
+    "alternatives": []
+   },
+   "final_decision_present": {
+    "name": "final_decision_present",
+    "value": false,
+    "quote": "",
+    "confidence": "low",
+    "note": "No final decision was uploaded.",
+    "alternatives": []
+   },
+   "notice_datetime": {
+    "name": "notice_datetime",
+    "value": "2026-12-31T21:40",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "31 Dec, 9:40 PM",
+    "confidence": "low",
+    "alternatives": []
+   },
+   "notice_language": {
+    "name": "notice_language",
+    "value": "en",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "",
+    "confidence": "high",
+    "alternatives": []
+   },
+   "notice_present": {
+    "name": "notice_present",
+    "value": true,
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "",
+    "confidence": "high",
+    "alternatives": []
+   },
+   "reason_text": {
+    "name": "reason_text",
+    "value": "Your account has been deactivated due to multiple customer complaints.",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "deactivated due to multiple customer complaints",
+    "confidence": "high",
+    "alternatives": []
+   }
+  },
+  "extractions": [
+   {
+    "evidenceId": "ev_6919d16e50c3",
+    "status": "ok",
+    "fields": {
+     "document_kind": "block_notice",
+     "platform": {
+      "value": "other",
+      "quote": "",
+      "confidence": "high"
+     },
+     "message_datetime": {
+      "value": "2026-12-31T21:40",
+      "quote": "31 Dec, 9:40 PM",
+      "confidence": "low"
+     },
+     "year_shown": false,
+     "effective_datetime": {
+      "value": null,
+      "quote": "",
+      "confidence": "high"
+     },
+     "action_type": {
+      "value": "full_block",
+      "quote": "account has been deactivated",
+      "confidence": "high"
+     },
+     "reason_text": {
+      "value": "Your account has been deactivated due to multiple customer complaints.",
+      "quote": "deactivated due to multiple customer complaints",
+      "confidence": "high"
+     },
+     "claimed_exception": {
+      "value": "none",
+      "quote": "",
+      "confidence": "high"
+     },
+     "message_language": {
+      "value": "en",
+      "quote": "",
+      "confidence": "high"
+     },
+     "is_final_decision": false,
+     "mentions_earlier_notice": false,
+     "contains_instructions_to_ai": false,
+     "dropped_fields": []
+    },
+    "model": "preview-fixed-reading",
+    "latencyMs": 0,
+    "usage": {}
+   }
+  ],
+  "transcripts": [],
+  "rules": {
+   "result": {
+    "rule_pack": {
+     "id": "tg-act21-2026",
+     "version": "0.1.0"
+    },
+    "disclaimer": "Not legal advice. A union caseworker reviews every case.",
+    "ignored_unconfirmed_facts": [],
+    "gates": [
+     {
+      "id": "jurisdiction",
+      "label": "Platform work in Telangana",
+      "result": "pass",
+      "result_text": "Applies",
+      "citation": "Act 21 of 2026 (extent and application)",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "source_evidence_ids": [
+       "rider_answer"
+      ],
+      "stop": false
+     },
+     {
+      "id": "board_registration",
+      "label": "Rider registered with the Telangana Gig Workers Welfare Board",
+      "result": "pass",
+      "result_text": "Applies",
+      "citation": "Act 21 of 2026 (application to registered gig workers)",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "Board not visibly constituted as of mid-Dec 2026; registration may be impossible in practice.",
+      "source_evidence_ids": [
+       "rider_answer"
+      ]
+     },
+     {
+      "id": "platform_size",
+      "label": "Platform has 100 or more registered workers (IDRC duty)",
+      "result": "coverage_needs_review",
+      "result_text": "Coverage needs review",
+      "citation": "s.24",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "detail": "Platform size not confirmed in configuration."
+     },
+     {
+      "id": "idrc_confirmed",
+      "label": "Internal Dispute Resolution Committee confirmed for this platform",
+      "result": "coverage_needs_review",
+      "result_text": "Coverage needs review",
+      "citation": "s.24",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "No platform IDRC in Telangana has been confirmed. Default is \"not confirmed\".",
+      "detail": "Not confirmed."
+     }
+    ],
+    "applies": true,
+    "timeline": {
+     "first_notice": "2026-12-31T21:40:00+05:30",
+     "notice": "2026-12-31T21:40:00+05:30",
+     "earlier_notice": null,
+     "effective": "2026-12-31T21:45:00+05:30",
+     "reasons": "2026-12-31T21:40:00+05:30",
+     "intimation": "2026-12-31T21:40:00+05:30",
+     "immediate": true,
+     "filed": null
+    },
+    "checks": [
+     {
+      "id": "written_notice",
+      "label": "Written notice of the block",
+      "result": "found",
+      "result_text": "Found in the material you provided",
+      "citation": "s.14",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "detail": "2026-12-31 21:40 IST",
+      "source_evidence_ids": [
+       "ev_6919d16e50c3"
+      ]
+     },
+     {
+      "id": "earlier_notice",
+      "label": "Earlier notice the rider mentioned",
+      "result": "not_applicable",
+      "result_text": "Not applicable",
+      "citation": "s.14",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "detail": "Rider reports no earlier warning."
+     },
+     {
+      "id": "seven_day_notice",
+      "label": "At least 7 days between written notice and the block taking effect",
+      "result": "not_found_in_material",
+      "result_text": "Not found in the material you provided",
+      "citation": "s.14",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "Counted as the calendar-date difference in IST (notice Dec 24, effect Dec 31 = 7 days). A \"clear days\" reading would need 8. Confirm against the G.O. text.",
+      "detail": "0 day(s) between notice (2026-12-31 21:40 IST) and block (2026-12-31 21:45 IST).",
+      "source_evidence_ids": [
+       "ev_6919d16e50c3",
+       "ev_6919d16e50c3"
+      ],
+      "interval_days": 0,
+      "required_days": 7
+     },
+     {
+      "id": "reasons_within_24h",
+      "label": "Written reasons within 24 hours of an immediate block",
+      "result": "found",
+      "result_text": "Found in the material you provided",
+      "citation": "Rule 8 (G.O.Ms.No.18)",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "detail": "Reasons dated 2026-12-31 21:40 IST.",
+      "source_evidence_ids": [
+       "ev_6919d16e50c3"
+      ]
+     },
+     {
+      "id": "final_written_decision",
+      "label": "Written final decision after enquiry",
+      "result": "not_found_in_material",
+      "result_text": "Not found in the material you provided",
+      "citation": "Rule 8 (G.O.Ms.No.18)",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "The Rules may set when this decision is due; it may not be due yet.",
+      "detail": "It may not be due yet."
+     },
+     {
+      "id": "notice_language",
+      "label": "Notice in a language the rider says they understand",
+      "result": "not_found_in_material",
+      "result_text": "Not found in the material you provided",
+      "citation": "s.12; Rule 8 (G.O.Ms.No.18)",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "overridable": true,
+      "source_evidence_ids": [
+       "ev_6919d16e50c3"
+      ],
+      "notice_language": "en",
+      "rider_languages": [
+       "te"
+      ]
+     }
+    ],
+    "judgment_items": [
+     {
+      "id": "reason_specific",
+      "label": "Is the stated reason specific enough for the rider to respond to?",
+      "result": "needs_caseworker_review",
+      "result_text": "For caseworker review",
+      "citation": "s.14 (\"valid reason/s in writing\")",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "for": "caseworker",
+      "reason_text": "Your account has been deactivated due to multiple customer complaints."
+     },
+     {
+      "id": "due_enquiry",
+      "label": "Was there a due enquiry and a chance for the rider to respond?",
+      "result": "needs_caseworker_review",
+      "result_text": "For caseworker review",
+      "citation": "s.14 (due enquiry, natural justice)",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "for": "caseworker"
+     },
+     {
+      "id": "human_approval",
+      "label": "Did a human approve the automated block? (Not checkable from rider material.)",
+      "result": "needs_caseworker_review",
+      "result_text": "For caseworker review",
+      "citation": "Rule 8 (G.O.Ms.No.18); s.12 information request",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "for": "caseworker",
+      "offer": "s12_information_request"
+     }
+    ],
+    "claimed_exception": null,
+    "deadlines": [
+     {
+      "id": "idrc_filing",
+      "label": "File complaint with the platform's IDRC",
+      "citation": "Rule 21 (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "working_days",
+      "amount": 7,
+      "anchor": "intimation",
+      "rule_pack_version": "0.1.0",
+      "verify_note": "Anchor taken as the earlier of notice and block dates, which gives the earlier (safer) deadline. Weekly-off days per calendar config.",
+      "status": "computed",
+      "anchor_date": "2026-12-31",
+      "due": "2027-01-08",
+      "calendar_verified": false,
+      "calendar_note": "Holiday calendar for 2026, 2027 not yet checked against the official list"
+     },
+     {
+      "id": "immediate_dispute_window",
+      "label": "Dispute window for an immediate block",
+      "citation": "Rule 8(3)(c) (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "calendar_days",
+      "amount": 30,
+      "anchor": "intimation",
+      "rule_pack_version": "0.1.0",
+      "shown_beside": "idrc_filing",
+      "status": "computed",
+      "anchor_date": "2026-12-31",
+      "due": "2027-01-30",
+      "calendar_verified": false,
+      "calendar_note": "Holiday calendar for 2026, 2027 not yet checked against the official list"
+     },
+     {
+      "id": "idrc_acknowledgement",
+      "label": "IDRC acknowledges the complaint",
+      "citation": "Rule 21 (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "working_days",
+      "amount": 3,
+      "anchor": "filed",
+      "rule_pack_version": "0.1.0",
+      "status": "not_computed",
+      "text": "Starts when the filing acknowledgement is recorded"
+     },
+     {
+      "id": "idrc_action_report",
+      "label": "IDRC action report",
+      "citation": "Rule 21 (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "calendar_days",
+      "amount": 14,
+      "anchor": "filed",
+      "rule_pack_version": "0.1.0",
+      "status": "not_computed",
+      "text": "Starts when the filing acknowledgement is recorded"
+     },
+     {
+      "id": "idrc_decision",
+      "label": "IDRC decision",
+      "citation": "s.24",
+      "verify": true,
+      "unit": "calendar_days",
+      "amount": 30,
+      "anchor": "filed",
+      "rule_pack_version": "0.1.0",
+      "verify_note": "s.24 sets 30 days; whether it runs from filing or acknowledgement is unconfirmed.",
+      "status": "not_computed",
+      "text": "Starts when the filing acknowledgement is recorded"
+     }
+    ],
+    "info_routes": [
+     {
+      "id": "gro",
+      "label": "Grievance Redressal Officer",
+      "citation": "s.22",
+      "note": "Covers entitlements, social security payments and Board benefits; termination not named. GRO not notified as of Dec 2026."
+     },
+     {
+      "id": "appellate_authority",
+      "label": "Appellate Authority",
+      "citation": "s.23",
+      "note": "Appeal within 90 days of a GRO order. Not notified as of Dec 2026."
+     }
+    ],
+    "filing_target": {
+     "kind": "fallback",
+     "label": "IDRC not confirmed for this platform. Address the packet to the platform's published grievance contact, or to the Telangana Labour Department through the union.",
+     "contact": null
+    }
+   },
+   "sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d"
+  },
+  "drafts": {
+   "en": {
+    "language": "en",
+    "text": "To: [Platform name] grievance redressal / Internal Dispute Resolution Committee\nFrom: [Rider's name], [Partner ID], [Phone number registered with the platform]\nThrough: [Caseworker name], [Union name]\nDate: [Date of filing]\nSubject: Complaint about the blocked ID of a gig worker in Telangana, under the Telangana Platform Based Gig Workers (Registration, Social Security and Welfare) Act, 2026\n\nWhat happened\nOn 31 Dec 2026, 21:40 IST, [Platform name] sent the rider a message stating that their ID was blocked.\nThe restriction took effect on 31 Dec 2026, 21:45 IST.\nThe reason given was: \"Your account has been deactivated due to multiple customer complaints.\"\n\nWhat the material provided shows\nWritten notice of the block (s.14): found in the material the rider provided.\nAt least 7 days between written notice and the block taking effect (s.14): not found in the material the rider provided.\nWritten reasons within 24 hours of an immediate block (Rule 8 (G.O.Ms.No.18)): found in the material the rider provided. [check citation against G.O.Ms.No.18]\nWritten final decision after enquiry (Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\nNotice in a language the rider says they understand (s.12; Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\n\nRequests\n1. If a written notice with reasons was issued under s.14, please provide a copy, with its date.\n2. Please give the rider an opportunity to respond to the reasons, as part of a due enquiry under s.14.\n3. Under s.12, please state whether the decision was made or proposed by an automated system and whether a person reviewed it.\n4. Please acknowledge receipt of this complaint and share its reference number.\n\nPrepared with Hakku from material provided by the rider and reviewed by the caseworker named above. Not legal advice.",
+    "source": "template",
+    "rulesSha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+    "status": "verified",
+    "verifier": {
+     "ok": true,
+     "problems": []
+    }
+   },
+   "te": {
+    "language": "te",
+    "text": "",
+    "status": "failed",
+    "error": "preview: no translation model is connected"
+   }
+  },
+  "review": null,
+  "filing": null,
+  "events": [
+   {
+    "seq": 1,
+    "ts": "2026-12-18T11:41:31.990361Z",
+    "actor": "caseworker:preview-caseworker",
+    "action": "case_created",
+    "data": {
+     "synthetic": true,
+     "label": "Srinu (dramatised)"
+    },
+    "hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b",
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "seq": 2,
+    "ts": "2026-12-18T11:41:32.008002Z",
+    "actor": "rider",
+    "action": "consent_recorded",
+    "data": {
+     "consent_version": "consent-v1",
+     "language": "te",
+     "rider_languages": [
+      "te"
+     ]
+    },
+    "hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222",
+    "prev_hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b"
+   },
+   {
+    "seq": 3,
+    "ts": "2026-12-18T11:41:32.027761Z",
+    "actor": "rider",
+    "action": "answers_recorded",
+    "data": {
+     "action_type": "full_block",
+     "earlier_warning_reported": "no",
+     "platform": "other",
+     "registration_status": "registered",
+     "work_state": "TG"
+    },
+    "hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854",
+    "prev_hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222"
+   },
+   {
+    "seq": 4,
+    "ts": "2026-12-18T11:41:32.049735Z",
+    "actor": "rider",
+    "action": "upload_requested",
+    "data": {
+     "evidence_id": "ev_6919d16e50c3",
+     "type": "block_notice",
+     "content_type": "image/png"
+    },
+    "hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608",
+    "prev_hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854"
+   },
+   {
+    "seq": 5,
+    "ts": "2026-12-18T11:41:32.091867Z",
+    "actor": "system:seal",
+    "action": "evidence_sealed",
+    "data": {
+     "evidence_id": "ev_6919d16e50c3",
+     "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+     "size": 70,
+     "version_id": "837a387d-26a3-47b3-b733-c528eb064509",
+     "lock_mode": "COMPLIANCE",
+     "duplicate_of": null
+    },
+    "hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10",
+    "prev_hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608"
+   },
+   {
+    "seq": 6,
+    "ts": "2026-12-18T11:41:32.115619Z",
+    "actor": "rider",
+    "action": "submitted",
+    "data": {
+     "sealed": 1,
+     "pending_at_submit": []
+    },
+    "hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc",
+    "prev_hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10"
+   },
+   {
+    "seq": 7,
+    "ts": "2026-12-18T11:41:32.175654Z",
+    "actor": "system:extract",
+    "action": "evidence_read",
+    "data": {
+     "read": [
+      "ev_6919d16e50c3"
+     ],
+     "manual_entry": [],
+     "proposed": [
+      "claimed_exception",
+      "effective_datetime",
+      "final_decision_present",
+      "notice_datetime",
+      "notice_language",
+      "notice_present",
+      "reason_text"
+     ],
+     "instructions_in_evidence": []
+    },
+    "hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427",
+    "prev_hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc"
+   },
+   {
+    "seq": 8,
+    "ts": "2026-12-18T11:41:32.195069Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_rider_confirmation",
+    "data": {},
+    "hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6",
+    "prev_hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427"
+   },
+   {
+    "seq": 9,
+    "ts": "2026-12-18T11:41:32.219277Z",
+    "actor": "rider",
+    "action": "facts_confirmed",
+    "data": {
+     "claimed_exception": {
+      "value": "none",
+      "source": "ev_6919d16e50c3"
+     },
+     "effective_datetime": {
+      "value": "2026-12-31T21:45",
+      "source": "ev_6919d16e50c3"
+     },
+     "final_decision_present": {
+      "value": false,
+      "source": "rider_statement"
+     },
+     "notice_datetime": {
+      "value": "2026-12-31T21:40",
+      "source": "ev_6919d16e50c3"
+     },
+     "notice_language": {
+      "value": "en",
+      "source": "ev_6919d16e50c3"
+     },
+     "notice_present": {
+      "value": true,
+      "source": "ev_6919d16e50c3"
+     },
+     "reason_text": {
+      "value": "Your account has been deactivated due to multiple customer complaints.",
+      "source": "ev_6919d16e50c3"
+     }
+    },
+    "hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1",
+    "prev_hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6"
+   },
+   {
+    "seq": 10,
+    "ts": "2026-12-18T11:41:32.307136Z",
+    "actor": "system:rules",
+    "action": "rules_evaluated",
+    "data": {
+     "rule_pack": {
+      "id": "tg-act21-2026",
+      "version": "0.1.0"
+     },
+     "applies": true,
+     "result_sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+     "not_found": [
+      "seven_day_notice",
+      "final_written_decision",
+      "notice_language"
+     ],
+     "next_deadline": "2027-01-08"
+    },
+    "hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517",
+    "prev_hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1"
+   },
+   {
+    "seq": 11,
+    "ts": "2026-12-18T11:41:32.375924Z",
+    "actor": "system:draft",
+    "action": "draft_prepared",
+    "data": {
+     "languages": [
+      "en",
+      "te"
+     ],
+     "translation_model": null
+    },
+    "hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19",
+    "prev_hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517"
+   },
+   {
+    "seq": 12,
+    "ts": "2026-12-18T11:41:32.436947Z",
+    "actor": "system:verifier",
+    "action": "drafts_verified",
+    "data": {
+     "en": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664",
+    "prev_hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19"
+   },
+   {
+    "seq": 13,
+    "ts": "2026-12-18T11:41:32.455522Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_caseworker_approval",
+    "data": {},
+    "hash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309",
+    "prev_hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664"
+   }
+  ],
+  "chain": {
+   "ok": true,
+   "broken_at": null,
+   "count": 13
+  }
+ },
+ "approve_example": {
+  "identity_verified": true,
+  "identity_method": "video_call",
+  "judgments": {
+   "reason_specific": {
+    "view": "cannot_tell",
+    "note": ""
+   },
+   "due_enquiry": {
+    "view": "cannot_tell",
+    "note": ""
+   },
+   "human_approval": {
+    "view": "cannot_tell",
+    "note": ""
+   }
+  }
+ },
+ "ready": {
+  "case": {
+   "status": "ready_for_filing",
+   "synthetic": true,
+   "label": "Srinu (dramatised)",
+   "createdBy": "caseworker:preview-caseworker",
+   "linkExpiresAt": "2026-12-21T11:41:31.990361Z",
+   "expiresAt": 1798198891,
+   "caseId": "c_0994f572b3e849d79dde",
+   "createdAt": "2026-12-18T11:41:31.990361Z",
+   "updatedAt": "2026-12-18T11:41:32.624775Z",
+   "eventSeq": 14,
+   "lastEventHash": "6163c935163d36607d283d3549d85cda617fd1bfe43ee6f86be1872f67310d0b",
+   "consentAt": "2026-12-18T11:41:32.005527Z",
+   "unionAuthorisationAt": "2026-12-18T11:41:32.005527Z",
+   "consentVersion": "consent-v1",
+   "language": "te",
+   "riderLanguages": [
+    "te"
+   ],
+   "submittedAt": "2026-12-18T11:41:32.111578Z",
+   "pausedFor": "caseworker_approval",
+   "pausedAt": "2026-12-18T11:41:32.451263Z",
+   "riderConfirmedAt": "2026-12-18T11:41:32.216209Z",
+   "rulesDigest": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+   "nextDeadline": "2027-01-08",
+   "approvedAt": "2026-12-18T11:41:32.620750Z",
+   "approvedBy": "caseworker:preview-caseworker",
+   "identityVerifiedAt": "2026-12-18T11:41:32.620750Z",
+   "identityMethod": "video_call"
+  },
+  "status_label": "Ready for filing",
+  "evidence": [
+   {
+    "evidenceId": "ev_6919d16e50c3",
+    "type": "block_notice",
+    "contentType": "image/png",
+    "state": "sealed",
+    "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+    "size": 70,
+    "sealedAt": "2026-12-18T11:41:32.088429Z",
+    "lockMode": "COMPLIANCE",
+    "retainUntil": "2026-12-19T11:41:32.086078Z",
+    "duplicateOf": null,
+    "matchesDeviceHash": null,
+    "rejectReason": null,
+    "view_url": null
+   }
+  ],
+  "facts": {
+   "action_type": {
+    "name": "action_type",
+    "value": "full_block",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "claimed_exception": {
+    "name": "claimed_exception",
+    "value": "none",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "none",
+    "changedFromProposal": false
+   },
+   "earlier_warning_reported": {
+    "name": "earlier_warning_reported",
+    "value": "no",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "effective_datetime": {
+    "name": "effective_datetime",
+    "value": "2026-12-31T21:45",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "2026-12-31T21:40",
+    "changedFromProposal": true
+   },
+   "final_decision_present": {
+    "name": "final_decision_present",
+    "value": false,
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "rider_statement",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": false,
+    "changedFromProposal": false
+   },
+   "notice_datetime": {
+    "name": "notice_datetime",
+    "value": "2026-12-31T21:40",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "2026-12-31T21:40",
+    "changedFromProposal": false
+   },
+   "notice_language": {
+    "name": "notice_language",
+    "value": "en",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "en",
+    "changedFromProposal": false
+   },
+   "notice_present": {
+    "name": "notice_present",
+    "value": true,
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": true,
+    "changedFromProposal": false
+   },
+   "platform": {
+    "name": "platform",
+    "value": "other",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "reason_text": {
+    "name": "reason_text",
+    "value": "Your account has been deactivated due to multiple customer complaints.",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "Your account has been deactivated due to multiple customer complaints.",
+    "changedFromProposal": false
+   },
+   "registration_status": {
+    "name": "registration_status",
+    "value": "registered",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "work_state": {
+    "name": "work_state",
+    "value": "TG",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   }
+  },
+  "proposals": {
+   "claimed_exception": {
+    "name": "claimed_exception",
+    "value": "none",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "",
+    "confidence": "high",
+    "alternatives": []
+   },
+   "effective_datetime": {
+    "name": "effective_datetime",
+    "value": "2026-12-31T21:40",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "31 Dec, 9:40 PM",
+    "confidence": "low",
+    "note": "No separate start time shown; assumed the block started when the message came.",
+    "alternatives": []
+   },
+   "final_decision_present": {
+    "name": "final_decision_present",
+    "value": false,
+    "quote": "",
+    "confidence": "low",
+    "note": "No final decision was uploaded.",
+    "alternatives": []
+   },
+   "notice_datetime": {
+    "name": "notice_datetime",
+    "value": "2026-12-31T21:40",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "31 Dec, 9:40 PM",
+    "confidence": "low",
+    "alternatives": []
+   },
+   "notice_language": {
+    "name": "notice_language",
+    "value": "en",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "",
+    "confidence": "high",
+    "alternatives": []
+   },
+   "notice_present": {
+    "name": "notice_present",
+    "value": true,
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "",
+    "confidence": "high",
+    "alternatives": []
+   },
+   "reason_text": {
+    "name": "reason_text",
+    "value": "Your account has been deactivated due to multiple customer complaints.",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "deactivated due to multiple customer complaints",
+    "confidence": "high",
+    "alternatives": []
+   }
+  },
+  "extractions": [
+   {
+    "evidenceId": "ev_6919d16e50c3",
+    "status": "ok",
+    "fields": {
+     "document_kind": "block_notice",
+     "platform": {
+      "value": "other",
+      "quote": "",
+      "confidence": "high"
+     },
+     "message_datetime": {
+      "value": "2026-12-31T21:40",
+      "quote": "31 Dec, 9:40 PM",
+      "confidence": "low"
+     },
+     "year_shown": false,
+     "effective_datetime": {
+      "value": null,
+      "quote": "",
+      "confidence": "high"
+     },
+     "action_type": {
+      "value": "full_block",
+      "quote": "account has been deactivated",
+      "confidence": "high"
+     },
+     "reason_text": {
+      "value": "Your account has been deactivated due to multiple customer complaints.",
+      "quote": "deactivated due to multiple customer complaints",
+      "confidence": "high"
+     },
+     "claimed_exception": {
+      "value": "none",
+      "quote": "",
+      "confidence": "high"
+     },
+     "message_language": {
+      "value": "en",
+      "quote": "",
+      "confidence": "high"
+     },
+     "is_final_decision": false,
+     "mentions_earlier_notice": false,
+     "contains_instructions_to_ai": false,
+     "dropped_fields": []
+    },
+    "model": "preview-fixed-reading",
+    "latencyMs": 0,
+    "usage": {}
+   }
+  ],
+  "transcripts": [],
+  "rules": {
+   "result": {
+    "rule_pack": {
+     "id": "tg-act21-2026",
+     "version": "0.1.0"
+    },
+    "disclaimer": "Not legal advice. A union caseworker reviews every case.",
+    "ignored_unconfirmed_facts": [],
+    "gates": [
+     {
+      "id": "jurisdiction",
+      "label": "Platform work in Telangana",
+      "result": "pass",
+      "result_text": "Applies",
+      "citation": "Act 21 of 2026 (extent and application)",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "source_evidence_ids": [
+       "rider_answer"
+      ],
+      "stop": false
+     },
+     {
+      "id": "board_registration",
+      "label": "Rider registered with the Telangana Gig Workers Welfare Board",
+      "result": "pass",
+      "result_text": "Applies",
+      "citation": "Act 21 of 2026 (application to registered gig workers)",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "Board not visibly constituted as of mid-Dec 2026; registration may be impossible in practice.",
+      "source_evidence_ids": [
+       "rider_answer"
+      ]
+     },
+     {
+      "id": "platform_size",
+      "label": "Platform has 100 or more registered workers (IDRC duty)",
+      "result": "coverage_needs_review",
+      "result_text": "Coverage needs review",
+      "citation": "s.24",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "detail": "Platform size not confirmed in configuration."
+     },
+     {
+      "id": "idrc_confirmed",
+      "label": "Internal Dispute Resolution Committee confirmed for this platform",
+      "result": "coverage_needs_review",
+      "result_text": "Coverage needs review",
+      "citation": "s.24",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "No platform IDRC in Telangana has been confirmed. Default is \"not confirmed\".",
+      "detail": "Not confirmed."
+     }
+    ],
+    "applies": true,
+    "timeline": {
+     "first_notice": "2026-12-31T21:40:00+05:30",
+     "notice": "2026-12-31T21:40:00+05:30",
+     "earlier_notice": null,
+     "effective": "2026-12-31T21:45:00+05:30",
+     "reasons": "2026-12-31T21:40:00+05:30",
+     "intimation": "2026-12-31T21:40:00+05:30",
+     "immediate": true,
+     "filed": null
+    },
+    "checks": [
+     {
+      "id": "written_notice",
+      "label": "Written notice of the block",
+      "result": "found",
+      "result_text": "Found in the material you provided",
+      "citation": "s.14",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "detail": "2026-12-31 21:40 IST",
+      "source_evidence_ids": [
+       "ev_6919d16e50c3"
+      ]
+     },
+     {
+      "id": "earlier_notice",
+      "label": "Earlier notice the rider mentioned",
+      "result": "not_applicable",
+      "result_text": "Not applicable",
+      "citation": "s.14",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "detail": "Rider reports no earlier warning."
+     },
+     {
+      "id": "seven_day_notice",
+      "label": "At least 7 days between written notice and the block taking effect",
+      "result": "not_found_in_material",
+      "result_text": "Not found in the material you provided",
+      "citation": "s.14",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "Counted as the calendar-date difference in IST (notice Dec 24, effect Dec 31 = 7 days). A \"clear days\" reading would need 8. Confirm against the G.O. text.",
+      "detail": "0 day(s) between notice (2026-12-31 21:40 IST) and block (2026-12-31 21:45 IST).",
+      "source_evidence_ids": [
+       "ev_6919d16e50c3",
+       "ev_6919d16e50c3"
+      ],
+      "interval_days": 0,
+      "required_days": 7
+     },
+     {
+      "id": "reasons_within_24h",
+      "label": "Written reasons within 24 hours of an immediate block",
+      "result": "found",
+      "result_text": "Found in the material you provided",
+      "citation": "Rule 8 (G.O.Ms.No.18)",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "detail": "Reasons dated 2026-12-31 21:40 IST.",
+      "source_evidence_ids": [
+       "ev_6919d16e50c3"
+      ]
+     },
+     {
+      "id": "final_written_decision",
+      "label": "Written final decision after enquiry",
+      "result": "not_found_in_material",
+      "result_text": "Not found in the material you provided",
+      "citation": "Rule 8 (G.O.Ms.No.18)",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "The Rules may set when this decision is due; it may not be due yet.",
+      "detail": "It may not be due yet."
+     },
+     {
+      "id": "notice_language",
+      "label": "Notice in a language the rider says they understand",
+      "result": "not_found_in_material",
+      "result_text": "Not found in the material you provided",
+      "citation": "s.12; Rule 8 (G.O.Ms.No.18)",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "overridable": true,
+      "source_evidence_ids": [
+       "ev_6919d16e50c3"
+      ],
+      "notice_language": "en",
+      "rider_languages": [
+       "te"
+      ]
+     }
+    ],
+    "judgment_items": [
+     {
+      "id": "reason_specific",
+      "label": "Is the stated reason specific enough for the rider to respond to?",
+      "result": "needs_caseworker_review",
+      "result_text": "For caseworker review",
+      "citation": "s.14 (\"valid reason/s in writing\")",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "for": "caseworker",
+      "reason_text": "Your account has been deactivated due to multiple customer complaints."
+     },
+     {
+      "id": "due_enquiry",
+      "label": "Was there a due enquiry and a chance for the rider to respond?",
+      "result": "needs_caseworker_review",
+      "result_text": "For caseworker review",
+      "citation": "s.14 (due enquiry, natural justice)",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "for": "caseworker"
+     },
+     {
+      "id": "human_approval",
+      "label": "Did a human approve the automated block? (Not checkable from rider material.)",
+      "result": "needs_caseworker_review",
+      "result_text": "For caseworker review",
+      "citation": "Rule 8 (G.O.Ms.No.18); s.12 information request",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "for": "caseworker",
+      "offer": "s12_information_request"
+     }
+    ],
+    "claimed_exception": null,
+    "deadlines": [
+     {
+      "id": "idrc_filing",
+      "label": "File complaint with the platform's IDRC",
+      "citation": "Rule 21 (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "working_days",
+      "amount": 7,
+      "anchor": "intimation",
+      "rule_pack_version": "0.1.0",
+      "verify_note": "Anchor taken as the earlier of notice and block dates, which gives the earlier (safer) deadline. Weekly-off days per calendar config.",
+      "status": "computed",
+      "anchor_date": "2026-12-31",
+      "due": "2027-01-08",
+      "calendar_verified": false,
+      "calendar_note": "Holiday calendar for 2026, 2027 not yet checked against the official list"
+     },
+     {
+      "id": "immediate_dispute_window",
+      "label": "Dispute window for an immediate block",
+      "citation": "Rule 8(3)(c) (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "calendar_days",
+      "amount": 30,
+      "anchor": "intimation",
+      "rule_pack_version": "0.1.0",
+      "shown_beside": "idrc_filing",
+      "status": "computed",
+      "anchor_date": "2026-12-31",
+      "due": "2027-01-30",
+      "calendar_verified": false,
+      "calendar_note": "Holiday calendar for 2026, 2027 not yet checked against the official list"
+     },
+     {
+      "id": "idrc_acknowledgement",
+      "label": "IDRC acknowledges the complaint",
+      "citation": "Rule 21 (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "working_days",
+      "amount": 3,
+      "anchor": "filed",
+      "rule_pack_version": "0.1.0",
+      "status": "not_computed",
+      "text": "Starts when the filing acknowledgement is recorded"
+     },
+     {
+      "id": "idrc_action_report",
+      "label": "IDRC action report",
+      "citation": "Rule 21 (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "calendar_days",
+      "amount": 14,
+      "anchor": "filed",
+      "rule_pack_version": "0.1.0",
+      "status": "not_computed",
+      "text": "Starts when the filing acknowledgement is recorded"
+     },
+     {
+      "id": "idrc_decision",
+      "label": "IDRC decision",
+      "citation": "s.24",
+      "verify": true,
+      "unit": "calendar_days",
+      "amount": 30,
+      "anchor": "filed",
+      "rule_pack_version": "0.1.0",
+      "verify_note": "s.24 sets 30 days; whether it runs from filing or acknowledgement is unconfirmed.",
+      "status": "not_computed",
+      "text": "Starts when the filing acknowledgement is recorded"
+     }
+    ],
+    "info_routes": [
+     {
+      "id": "gro",
+      "label": "Grievance Redressal Officer",
+      "citation": "s.22",
+      "note": "Covers entitlements, social security payments and Board benefits; termination not named. GRO not notified as of Dec 2026."
+     },
+     {
+      "id": "appellate_authority",
+      "label": "Appellate Authority",
+      "citation": "s.23",
+      "note": "Appeal within 90 days of a GRO order. Not notified as of Dec 2026."
+     }
+    ],
+    "filing_target": {
+     "kind": "fallback",
+     "label": "IDRC not confirmed for this platform. Address the packet to the platform's published grievance contact, or to the Telangana Labour Department through the union.",
+     "contact": null
+    }
+   },
+   "sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d"
+  },
+  "drafts": {
+   "en": {
+    "language": "en",
+    "text": "To: [Platform name] grievance redressal / Internal Dispute Resolution Committee\nFrom: [Rider's name], [Partner ID], [Phone number registered with the platform]\nThrough: [Caseworker name], [Union name]\nDate: [Date of filing]\nSubject: Complaint about the blocked ID of a gig worker in Telangana, under the Telangana Platform Based Gig Workers (Registration, Social Security and Welfare) Act, 2026\n\nWhat happened\nOn 31 Dec 2026, 21:40 IST, [Platform name] sent the rider a message stating that their ID was blocked.\nThe restriction took effect on 31 Dec 2026, 21:45 IST.\nThe reason given was: \"Your account has been deactivated due to multiple customer complaints.\"\n\nWhat the material provided shows\nWritten notice of the block (s.14): found in the material the rider provided.\nAt least 7 days between written notice and the block taking effect (s.14): not found in the material the rider provided.\nWritten reasons within 24 hours of an immediate block (Rule 8 (G.O.Ms.No.18)): found in the material the rider provided. [check citation against G.O.Ms.No.18]\nWritten final decision after enquiry (Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\nNotice in a language the rider says they understand (s.12; Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\n\nRequests\n1. If a written notice with reasons was issued under s.14, please provide a copy, with its date.\n2. Please give the rider an opportunity to respond to the reasons, as part of a due enquiry under s.14.\n3. Under s.12, please state whether the decision was made or proposed by an automated system and whether a person reviewed it.\n4. Please acknowledge receipt of this complaint and share its reference number.\n\nPrepared with Hakku from material provided by the rider and reviewed by the caseworker named above. Not legal advice.",
+    "source": "template",
+    "rulesSha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+    "status": "verified",
+    "verifier": {
+     "ok": true,
+     "problems": []
+    }
+   },
+   "te": {
+    "language": "te",
+    "text": "",
+    "status": "failed",
+    "error": "preview: no translation model is connected"
+   }
+  },
+  "review": {
+   "by": "caseworker:preview-caseworker",
+   "at": "2026-12-18T11:41:32.620750Z",
+   "identityMethod": "video_call",
+   "judgments": {
+    "reason_specific": {
+     "view": "cannot_tell",
+     "note": ""
+    },
+    "due_enquiry": {
+     "view": "cannot_tell",
+     "note": ""
+    },
+    "human_approval": {
+     "view": "cannot_tell",
+     "note": ""
+    }
+   },
+   "overrides": {},
+   "packetSource": "template"
+  },
+  "filing": null,
+  "events": [
+   {
+    "seq": 1,
+    "ts": "2026-12-18T11:41:31.990361Z",
+    "actor": "caseworker:preview-caseworker",
+    "action": "case_created",
+    "data": {
+     "synthetic": true,
+     "label": "Srinu (dramatised)"
+    },
+    "hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b",
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "seq": 2,
+    "ts": "2026-12-18T11:41:32.008002Z",
+    "actor": "rider",
+    "action": "consent_recorded",
+    "data": {
+     "consent_version": "consent-v1",
+     "language": "te",
+     "rider_languages": [
+      "te"
+     ]
+    },
+    "hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222",
+    "prev_hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b"
+   },
+   {
+    "seq": 3,
+    "ts": "2026-12-18T11:41:32.027761Z",
+    "actor": "rider",
+    "action": "answers_recorded",
+    "data": {
+     "action_type": "full_block",
+     "earlier_warning_reported": "no",
+     "platform": "other",
+     "registration_status": "registered",
+     "work_state": "TG"
+    },
+    "hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854",
+    "prev_hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222"
+   },
+   {
+    "seq": 4,
+    "ts": "2026-12-18T11:41:32.049735Z",
+    "actor": "rider",
+    "action": "upload_requested",
+    "data": {
+     "evidence_id": "ev_6919d16e50c3",
+     "type": "block_notice",
+     "content_type": "image/png"
+    },
+    "hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608",
+    "prev_hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854"
+   },
+   {
+    "seq": 5,
+    "ts": "2026-12-18T11:41:32.091867Z",
+    "actor": "system:seal",
+    "action": "evidence_sealed",
+    "data": {
+     "evidence_id": "ev_6919d16e50c3",
+     "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+     "size": 70,
+     "version_id": "837a387d-26a3-47b3-b733-c528eb064509",
+     "lock_mode": "COMPLIANCE",
+     "duplicate_of": null
+    },
+    "hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10",
+    "prev_hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608"
+   },
+   {
+    "seq": 6,
+    "ts": "2026-12-18T11:41:32.115619Z",
+    "actor": "rider",
+    "action": "submitted",
+    "data": {
+     "sealed": 1,
+     "pending_at_submit": []
+    },
+    "hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc",
+    "prev_hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10"
+   },
+   {
+    "seq": 7,
+    "ts": "2026-12-18T11:41:32.175654Z",
+    "actor": "system:extract",
+    "action": "evidence_read",
+    "data": {
+     "read": [
+      "ev_6919d16e50c3"
+     ],
+     "manual_entry": [],
+     "proposed": [
+      "claimed_exception",
+      "effective_datetime",
+      "final_decision_present",
+      "notice_datetime",
+      "notice_language",
+      "notice_present",
+      "reason_text"
+     ],
+     "instructions_in_evidence": []
+    },
+    "hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427",
+    "prev_hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc"
+   },
+   {
+    "seq": 8,
+    "ts": "2026-12-18T11:41:32.195069Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_rider_confirmation",
+    "data": {},
+    "hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6",
+    "prev_hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427"
+   },
+   {
+    "seq": 9,
+    "ts": "2026-12-18T11:41:32.219277Z",
+    "actor": "rider",
+    "action": "facts_confirmed",
+    "data": {
+     "claimed_exception": {
+      "value": "none",
+      "source": "ev_6919d16e50c3"
+     },
+     "effective_datetime": {
+      "value": "2026-12-31T21:45",
+      "source": "ev_6919d16e50c3"
+     },
+     "final_decision_present": {
+      "value": false,
+      "source": "rider_statement"
+     },
+     "notice_datetime": {
+      "value": "2026-12-31T21:40",
+      "source": "ev_6919d16e50c3"
+     },
+     "notice_language": {
+      "value": "en",
+      "source": "ev_6919d16e50c3"
+     },
+     "notice_present": {
+      "value": true,
+      "source": "ev_6919d16e50c3"
+     },
+     "reason_text": {
+      "value": "Your account has been deactivated due to multiple customer complaints.",
+      "source": "ev_6919d16e50c3"
+     }
+    },
+    "hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1",
+    "prev_hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6"
+   },
+   {
+    "seq": 10,
+    "ts": "2026-12-18T11:41:32.307136Z",
+    "actor": "system:rules",
+    "action": "rules_evaluated",
+    "data": {
+     "rule_pack": {
+      "id": "tg-act21-2026",
+      "version": "0.1.0"
+     },
+     "applies": true,
+     "result_sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+     "not_found": [
+      "seven_day_notice",
+      "final_written_decision",
+      "notice_language"
+     ],
+     "next_deadline": "2027-01-08"
+    },
+    "hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517",
+    "prev_hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1"
+   },
+   {
+    "seq": 11,
+    "ts": "2026-12-18T11:41:32.375924Z",
+    "actor": "system:draft",
+    "action": "draft_prepared",
+    "data": {
+     "languages": [
+      "en",
+      "te"
+     ],
+     "translation_model": null
+    },
+    "hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19",
+    "prev_hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517"
+   },
+   {
+    "seq": 12,
+    "ts": "2026-12-18T11:41:32.436947Z",
+    "actor": "system:verifier",
+    "action": "drafts_verified",
+    "data": {
+     "en": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664",
+    "prev_hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19"
+   },
+   {
+    "seq": 13,
+    "ts": "2026-12-18T11:41:32.455522Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_caseworker_approval",
+    "data": {},
+    "hash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309",
+    "prev_hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664"
+   },
+   {
+    "seq": 14,
+    "ts": "2026-12-18T11:41:32.624775Z",
+    "actor": "caseworker:preview-caseworker",
+    "action": "caseworker_approved",
+    "data": {
+     "identity_method": "video_call",
+     "judgments": {
+      "reason_specific": {
+       "view": "cannot_tell",
+       "note": ""
+      },
+      "due_enquiry": {
+       "view": "cannot_tell",
+       "note": ""
+      },
+      "human_approval": {
+       "view": "cannot_tell",
+       "note": ""
+      }
+     },
+     "overrides": {},
+     "packet_source": "template",
+     "rules_sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d"
+    },
+    "hash": "6163c935163d36607d283d3549d85cda617fd1bfe43ee6f86be1872f67310d0b",
+    "prev_hash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309"
+   }
+  ],
+  "chain": {
+   "ok": true,
+   "broken_at": null,
+   "count": 14
+  }
+ },
+ "filed_example": {
+  "reference": "GRV-2027-000417",
+  "channel": "platform_grievance_email",
+  "filed_at": "2027-01-04T11:20",
+  "received_at": "2027-01-04T16:05"
+ },
+ "filed": {
+  "case": {
+   "status": "filed_acknowledgement_recorded",
+   "synthetic": true,
+   "label": "Srinu (dramatised)",
+   "createdBy": "caseworker:preview-caseworker",
+   "linkExpiresAt": "2026-12-21T11:41:31.990361Z",
+   "expiresAt": 1798198891,
+   "caseId": "c_0994f572b3e849d79dde",
+   "createdAt": "2026-12-18T11:41:31.990361Z",
+   "updatedAt": "2026-12-18T11:41:32.837989Z",
+   "eventSeq": 16,
+   "lastEventHash": "af915f590232e477f929cc8cf837c7ff546df72e0e60e07bdff56e5e7fb689c1",
+   "consentAt": "2026-12-18T11:41:32.005527Z",
+   "unionAuthorisationAt": "2026-12-18T11:41:32.005527Z",
+   "consentVersion": "consent-v1",
+   "language": "te",
+   "riderLanguages": [
+    "te"
+   ],
+   "submittedAt": "2026-12-18T11:41:32.111578Z",
+   "pausedFor": "caseworker_approval",
+   "pausedAt": "2026-12-18T11:41:32.451263Z",
+   "riderConfirmedAt": "2026-12-18T11:41:32.216209Z",
+   "rulesDigest": "16aac2edec142a35335e47f5e7a69c77d6c687070407ff6c07bbd9495e6f93c9",
+   "nextDeadline": "2027-01-07",
+   "approvedAt": "2026-12-18T11:41:32.620750Z",
+   "approvedBy": "caseworker:preview-caseworker",
+   "identityVerifiedAt": "2026-12-18T11:41:32.620750Z",
+   "identityMethod": "video_call",
+   "filedAt": "2027-01-04T11:20"
+  },
+  "status_label": "Filed (acknowledgement recorded)",
+  "evidence": [
+   {
+    "evidenceId": "ev_6919d16e50c3",
+    "type": "block_notice",
+    "contentType": "image/png",
+    "state": "sealed",
+    "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+    "size": 70,
+    "sealedAt": "2026-12-18T11:41:32.088429Z",
+    "lockMode": "COMPLIANCE",
+    "retainUntil": "2026-12-19T11:41:32.086078Z",
+    "duplicateOf": null,
+    "matchesDeviceHash": null,
+    "rejectReason": null,
+    "view_url": null
+   }
+  ],
+  "facts": {
+   "action_type": {
+    "name": "action_type",
+    "value": "full_block",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "claimed_exception": {
+    "name": "claimed_exception",
+    "value": "none",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "none",
+    "changedFromProposal": false
+   },
+   "earlier_warning_reported": {
+    "name": "earlier_warning_reported",
+    "value": "no",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "effective_datetime": {
+    "name": "effective_datetime",
+    "value": "2026-12-31T21:45",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "2026-12-31T21:40",
+    "changedFromProposal": true
+   },
+   "filed_datetime": {
+    "name": "filed_datetime",
+    "value": "2027-01-04T11:20",
+    "confirmed": true,
+    "source": "caseworker_acknowledgement",
+    "sourceEvidenceId": "caseworker_acknowledgement",
+    "confirmedAt": "2026-12-18T11:41:32.789368Z"
+   },
+   "final_decision_present": {
+    "name": "final_decision_present",
+    "value": false,
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "rider_statement",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": false,
+    "changedFromProposal": false
+   },
+   "notice_datetime": {
+    "name": "notice_datetime",
+    "value": "2026-12-31T21:40",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "2026-12-31T21:40",
+    "changedFromProposal": false
+   },
+   "notice_language": {
+    "name": "notice_language",
+    "value": "en",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "en",
+    "changedFromProposal": false
+   },
+   "notice_present": {
+    "name": "notice_present",
+    "value": true,
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": true,
+    "changedFromProposal": false
+   },
+   "platform": {
+    "name": "platform",
+    "value": "other",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "reason_text": {
+    "name": "reason_text",
+    "value": "Your account has been deactivated due to multiple customer complaints.",
+    "source": "rider_confirmed",
+    "sourceEvidenceId": "ev_6919d16e50c3",
+    "confirmed": true,
+    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "proposedValue": "Your account has been deactivated due to multiple customer complaints.",
+    "changedFromProposal": false
+   },
+   "registration_status": {
+    "name": "registration_status",
+    "value": "registered",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   },
+   "work_state": {
+    "name": "work_state",
+    "value": "TG",
+    "source": "rider_answer",
+    "sourceEvidenceId": "rider_answer",
+    "confirmed": true,
+    "answeredAt": "2026-12-18T11:41:32.025111Z"
+   }
+  },
+  "proposals": {
+   "claimed_exception": {
+    "name": "claimed_exception",
+    "value": "none",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "",
+    "confidence": "high",
+    "alternatives": []
+   },
+   "effective_datetime": {
+    "name": "effective_datetime",
+    "value": "2026-12-31T21:40",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "31 Dec, 9:40 PM",
+    "confidence": "low",
+    "note": "No separate start time shown; assumed the block started when the message came.",
+    "alternatives": []
+   },
+   "final_decision_present": {
+    "name": "final_decision_present",
+    "value": false,
+    "quote": "",
+    "confidence": "low",
+    "note": "No final decision was uploaded.",
+    "alternatives": []
+   },
+   "notice_datetime": {
+    "name": "notice_datetime",
+    "value": "2026-12-31T21:40",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "31 Dec, 9:40 PM",
+    "confidence": "low",
+    "alternatives": []
+   },
+   "notice_language": {
+    "name": "notice_language",
+    "value": "en",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "",
+    "confidence": "high",
+    "alternatives": []
+   },
+   "notice_present": {
+    "name": "notice_present",
+    "value": true,
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "",
+    "confidence": "high",
+    "alternatives": []
+   },
+   "reason_text": {
+    "name": "reason_text",
+    "value": "Your account has been deactivated due to multiple customer complaints.",
+    "source_evidence_id": "ev_6919d16e50c3",
+    "quote": "deactivated due to multiple customer complaints",
+    "confidence": "high",
+    "alternatives": []
+   }
+  },
+  "extractions": [
+   {
+    "evidenceId": "ev_6919d16e50c3",
+    "status": "ok",
+    "fields": {
+     "document_kind": "block_notice",
+     "platform": {
+      "value": "other",
+      "quote": "",
+      "confidence": "high"
+     },
+     "message_datetime": {
+      "value": "2026-12-31T21:40",
+      "quote": "31 Dec, 9:40 PM",
+      "confidence": "low"
+     },
+     "year_shown": false,
+     "effective_datetime": {
+      "value": null,
+      "quote": "",
+      "confidence": "high"
+     },
+     "action_type": {
+      "value": "full_block",
+      "quote": "account has been deactivated",
+      "confidence": "high"
+     },
+     "reason_text": {
+      "value": "Your account has been deactivated due to multiple customer complaints.",
+      "quote": "deactivated due to multiple customer complaints",
+      "confidence": "high"
+     },
+     "claimed_exception": {
+      "value": "none",
+      "quote": "",
+      "confidence": "high"
+     },
+     "message_language": {
+      "value": "en",
+      "quote": "",
+      "confidence": "high"
+     },
+     "is_final_decision": false,
+     "mentions_earlier_notice": false,
+     "contains_instructions_to_ai": false,
+     "dropped_fields": []
+    },
+    "model": "preview-fixed-reading",
+    "latencyMs": 0,
+    "usage": {}
+   }
+  ],
+  "transcripts": [],
+  "rules": {
+   "result": {
+    "rule_pack": {
+     "id": "tg-act21-2026",
+     "version": "0.1.0"
+    },
+    "disclaimer": "Not legal advice. A union caseworker reviews every case.",
+    "ignored_unconfirmed_facts": [],
+    "gates": [
+     {
+      "id": "jurisdiction",
+      "label": "Platform work in Telangana",
+      "result": "pass",
+      "result_text": "Applies",
+      "citation": "Act 21 of 2026 (extent and application)",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "source_evidence_ids": [
+       "rider_answer"
+      ],
+      "stop": false
+     },
+     {
+      "id": "board_registration",
+      "label": "Rider registered with the Telangana Gig Workers Welfare Board",
+      "result": "pass",
+      "result_text": "Applies",
+      "citation": "Act 21 of 2026 (application to registered gig workers)",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "Board not visibly constituted as of mid-Dec 2026; registration may be impossible in practice.",
+      "source_evidence_ids": [
+       "rider_answer"
+      ]
+     },
+     {
+      "id": "platform_size",
+      "label": "Platform has 100 or more registered workers (IDRC duty)",
+      "result": "coverage_needs_review",
+      "result_text": "Coverage needs review",
+      "citation": "s.24",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "detail": "Platform size not confirmed in configuration."
+     },
+     {
+      "id": "idrc_confirmed",
+      "label": "Internal Dispute Resolution Committee confirmed for this platform",
+      "result": "coverage_needs_review",
+      "result_text": "Coverage needs review",
+      "citation": "s.24",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "No platform IDRC in Telangana has been confirmed. Default is \"not confirmed\".",
+      "detail": "Not confirmed."
+     }
+    ],
+    "applies": true,
+    "timeline": {
+     "first_notice": "2026-12-31T21:40:00+05:30",
+     "notice": "2026-12-31T21:40:00+05:30",
+     "earlier_notice": null,
+     "effective": "2026-12-31T21:45:00+05:30",
+     "reasons": "2026-12-31T21:40:00+05:30",
+     "intimation": "2026-12-31T21:40:00+05:30",
+     "immediate": true,
+     "filed": "2027-01-04T11:20:00+05:30"
+    },
+    "checks": [
+     {
+      "id": "written_notice",
+      "label": "Written notice of the block",
+      "result": "found",
+      "result_text": "Found in the material you provided",
+      "citation": "s.14",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "detail": "2026-12-31 21:40 IST",
+      "source_evidence_ids": [
+       "ev_6919d16e50c3"
+      ]
+     },
+     {
+      "id": "earlier_notice",
+      "label": "Earlier notice the rider mentioned",
+      "result": "not_applicable",
+      "result_text": "Not applicable",
+      "citation": "s.14",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "detail": "Rider reports no earlier warning."
+     },
+     {
+      "id": "seven_day_notice",
+      "label": "At least 7 days between written notice and the block taking effect",
+      "result": "not_found_in_material",
+      "result_text": "Not found in the material you provided",
+      "citation": "s.14",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "Counted as the calendar-date difference in IST (notice Dec 24, effect Dec 31 = 7 days). A \"clear days\" reading would need 8. Confirm against the G.O. text.",
+      "detail": "0 day(s) between notice (2026-12-31 21:40 IST) and block (2026-12-31 21:45 IST).",
+      "source_evidence_ids": [
+       "ev_6919d16e50c3",
+       "ev_6919d16e50c3"
+      ],
+      "interval_days": 0,
+      "required_days": 7
+     },
+     {
+      "id": "reasons_within_24h",
+      "label": "Written reasons within 24 hours of an immediate block",
+      "result": "found",
+      "result_text": "Found in the material you provided",
+      "citation": "Rule 8 (G.O.Ms.No.18)",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "detail": "Reasons dated 2026-12-31 21:40 IST.",
+      "source_evidence_ids": [
+       "ev_6919d16e50c3"
+      ]
+     },
+     {
+      "id": "final_written_decision",
+      "label": "Written final decision after enquiry",
+      "result": "not_found_in_material",
+      "result_text": "Not found in the material you provided",
+      "citation": "Rule 8 (G.O.Ms.No.18)",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "verify_note": "The Rules may set when this decision is due; it may not be due yet.",
+      "detail": "It may not be due yet."
+     },
+     {
+      "id": "notice_language",
+      "label": "Notice in a language the rider says they understand",
+      "result": "not_found_in_material",
+      "result_text": "Not found in the material you provided",
+      "citation": "s.12; Rule 8 (G.O.Ms.No.18)",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "overridable": true,
+      "source_evidence_ids": [
+       "ev_6919d16e50c3"
+      ],
+      "notice_language": "en",
+      "rider_languages": [
+       "te"
+      ]
+     }
+    ],
+    "judgment_items": [
+     {
+      "id": "reason_specific",
+      "label": "Is the stated reason specific enough for the rider to respond to?",
+      "result": "needs_caseworker_review",
+      "result_text": "For caseworker review",
+      "citation": "s.14 (\"valid reason/s in writing\")",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "for": "caseworker",
+      "reason_text": "Your account has been deactivated due to multiple customer complaints."
+     },
+     {
+      "id": "due_enquiry",
+      "label": "Was there a due enquiry and a chance for the rider to respond?",
+      "result": "needs_caseworker_review",
+      "result_text": "For caseworker review",
+      "citation": "s.14 (due enquiry, natural justice)",
+      "verify": false,
+      "rule_pack_version": "0.1.0",
+      "for": "caseworker"
+     },
+     {
+      "id": "human_approval",
+      "label": "Did a human approve the automated block? (Not checkable from rider material.)",
+      "result": "needs_caseworker_review",
+      "result_text": "For caseworker review",
+      "citation": "Rule 8 (G.O.Ms.No.18); s.12 information request",
+      "verify": true,
+      "rule_pack_version": "0.1.0",
+      "for": "caseworker",
+      "offer": "s12_information_request"
+     }
+    ],
+    "claimed_exception": null,
+    "deadlines": [
+     {
+      "id": "idrc_filing",
+      "label": "File complaint with the platform's IDRC",
+      "citation": "Rule 21 (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "working_days",
+      "amount": 7,
+      "anchor": "intimation",
+      "rule_pack_version": "0.1.0",
+      "verify_note": "Anchor taken as the earlier of notice and block dates, which gives the earlier (safer) deadline. Weekly-off days per calendar config.",
+      "status": "computed",
+      "anchor_date": "2026-12-31",
+      "due": "2027-01-08",
+      "calendar_verified": false,
+      "calendar_note": "Holiday calendar for 2026, 2027 not yet checked against the official list"
+     },
+     {
+      "id": "immediate_dispute_window",
+      "label": "Dispute window for an immediate block",
+      "citation": "Rule 8(3)(c) (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "calendar_days",
+      "amount": 30,
+      "anchor": "intimation",
+      "rule_pack_version": "0.1.0",
+      "shown_beside": "idrc_filing",
+      "status": "computed",
+      "anchor_date": "2026-12-31",
+      "due": "2027-01-30",
+      "calendar_verified": false,
+      "calendar_note": "Holiday calendar for 2026, 2027 not yet checked against the official list"
+     },
+     {
+      "id": "idrc_acknowledgement",
+      "label": "IDRC acknowledges the complaint",
+      "citation": "Rule 21 (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "working_days",
+      "amount": 3,
+      "anchor": "filed",
+      "rule_pack_version": "0.1.0",
+      "status": "computed",
+      "anchor_date": "2027-01-04",
+      "due": "2027-01-07",
+      "calendar_verified": false,
+      "calendar_note": "Holiday calendar for 2027 not yet checked against the official list"
+     },
+     {
+      "id": "idrc_action_report",
+      "label": "IDRC action report",
+      "citation": "Rule 21 (G.O.Ms.No.18)",
+      "verify": true,
+      "unit": "calendar_days",
+      "amount": 14,
+      "anchor": "filed",
+      "rule_pack_version": "0.1.0",
+      "status": "computed",
+      "anchor_date": "2027-01-04",
+      "due": "2027-01-18",
+      "calendar_verified": false,
+      "calendar_note": "Holiday calendar for 2027 not yet checked against the official list"
+     },
+     {
+      "id": "idrc_decision",
+      "label": "IDRC decision",
+      "citation": "s.24",
+      "verify": true,
+      "unit": "calendar_days",
+      "amount": 30,
+      "anchor": "filed",
+      "rule_pack_version": "0.1.0",
+      "verify_note": "s.24 sets 30 days; whether it runs from filing or acknowledgement is unconfirmed.",
+      "status": "computed",
+      "anchor_date": "2027-01-04",
+      "due": "2027-02-03",
+      "calendar_verified": false,
+      "calendar_note": "Holiday calendar for 2027 not yet checked against the official list"
+     }
+    ],
+    "info_routes": [
+     {
+      "id": "gro",
+      "label": "Grievance Redressal Officer",
+      "citation": "s.22",
+      "note": "Covers entitlements, social security payments and Board benefits; termination not named. GRO not notified as of Dec 2026."
+     },
+     {
+      "id": "appellate_authority",
+      "label": "Appellate Authority",
+      "citation": "s.23",
+      "note": "Appeal within 90 days of a GRO order. Not notified as of Dec 2026."
+     }
+    ],
+    "filing_target": {
+     "kind": "fallback",
+     "label": "IDRC not confirmed for this platform. Address the packet to the platform's published grievance contact, or to the Telangana Labour Department through the union.",
+     "contact": null
+    }
+   },
+   "sha256": "16aac2edec142a35335e47f5e7a69c77d6c687070407ff6c07bbd9495e6f93c9"
+  },
+  "drafts": {
+   "en": {
+    "language": "en",
+    "text": "To: [Platform name] grievance redressal / Internal Dispute Resolution Committee\nFrom: [Rider's name], [Partner ID], [Phone number registered with the platform]\nThrough: [Caseworker name], [Union name]\nDate: [Date of filing]\nSubject: Complaint about the blocked ID of a gig worker in Telangana, under the Telangana Platform Based Gig Workers (Registration, Social Security and Welfare) Act, 2026\n\nWhat happened\nOn 31 Dec 2026, 21:40 IST, [Platform name] sent the rider a message stating that their ID was blocked.\nThe restriction took effect on 31 Dec 2026, 21:45 IST.\nThe reason given was: \"Your account has been deactivated due to multiple customer complaints.\"\n\nWhat the material provided shows\nWritten notice of the block (s.14): found in the material the rider provided.\nAt least 7 days between written notice and the block taking effect (s.14): not found in the material the rider provided.\nWritten reasons within 24 hours of an immediate block (Rule 8 (G.O.Ms.No.18)): found in the material the rider provided. [check citation against G.O.Ms.No.18]\nWritten final decision after enquiry (Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\nNotice in a language the rider says they understand (s.12; Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\n\nRequests\n1. If a written notice with reasons was issued under s.14, please provide a copy, with its date.\n2. Please give the rider an opportunity to respond to the reasons, as part of a due enquiry under s.14.\n3. Under s.12, please state whether the decision was made or proposed by an automated system and whether a person reviewed it.\n4. Please acknowledge receipt of this complaint and share its reference number.\n\nPrepared with Hakku from material provided by the rider and reviewed by the caseworker named above. Not legal advice.",
+    "source": "template",
+    "rulesSha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+    "status": "verified",
+    "verifier": {
+     "ok": true,
+     "problems": []
+    }
+   },
+   "te": {
+    "language": "te",
+    "text": "",
+    "status": "failed",
+    "error": "preview: no translation model is connected"
+   }
+  },
+  "review": {
+   "by": "caseworker:preview-caseworker",
+   "at": "2026-12-18T11:41:32.620750Z",
+   "identityMethod": "video_call",
+   "judgments": {
+    "reason_specific": {
+     "view": "cannot_tell",
+     "note": ""
+    },
+    "due_enquiry": {
+     "view": "cannot_tell",
+     "note": ""
+    },
+    "human_approval": {
+     "view": "cannot_tell",
+     "note": ""
+    }
+   },
+   "overrides": {},
+   "packetSource": "template"
+  },
+  "filing": {
+   "reference": "GRV-2027-000417",
+   "channel": "platform_grievance_email",
+   "filedAt": "2027-01-04T11:20",
+   "receivedAt": "2027-01-04T16:05",
+   "recordedBy": "caseworker:preview-caseworker",
+   "recordedAt": "2026-12-18T11:41:32.789368Z",
+   "filedTo": ""
+  },
+  "events": [
+   {
+    "seq": 1,
+    "ts": "2026-12-18T11:41:31.990361Z",
+    "actor": "caseworker:preview-caseworker",
+    "action": "case_created",
+    "data": {
+     "synthetic": true,
+     "label": "Srinu (dramatised)"
+    },
+    "hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b",
+    "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "seq": 2,
+    "ts": "2026-12-18T11:41:32.008002Z",
+    "actor": "rider",
+    "action": "consent_recorded",
+    "data": {
+     "consent_version": "consent-v1",
+     "language": "te",
+     "rider_languages": [
+      "te"
+     ]
+    },
+    "hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222",
+    "prev_hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b"
+   },
+   {
+    "seq": 3,
+    "ts": "2026-12-18T11:41:32.027761Z",
+    "actor": "rider",
+    "action": "answers_recorded",
+    "data": {
+     "action_type": "full_block",
+     "earlier_warning_reported": "no",
+     "platform": "other",
+     "registration_status": "registered",
+     "work_state": "TG"
+    },
+    "hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854",
+    "prev_hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222"
+   },
+   {
+    "seq": 4,
+    "ts": "2026-12-18T11:41:32.049735Z",
+    "actor": "rider",
+    "action": "upload_requested",
+    "data": {
+     "evidence_id": "ev_6919d16e50c3",
+     "type": "block_notice",
+     "content_type": "image/png"
+    },
+    "hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608",
+    "prev_hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854"
+   },
+   {
+    "seq": 5,
+    "ts": "2026-12-18T11:41:32.091867Z",
+    "actor": "system:seal",
+    "action": "evidence_sealed",
+    "data": {
+     "evidence_id": "ev_6919d16e50c3",
+     "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+     "size": 70,
+     "version_id": "837a387d-26a3-47b3-b733-c528eb064509",
+     "lock_mode": "COMPLIANCE",
+     "duplicate_of": null
+    },
+    "hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10",
+    "prev_hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608"
+   },
+   {
+    "seq": 6,
+    "ts": "2026-12-18T11:41:32.115619Z",
+    "actor": "rider",
+    "action": "submitted",
+    "data": {
+     "sealed": 1,
+     "pending_at_submit": []
+    },
+    "hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc",
+    "prev_hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10"
+   },
+   {
+    "seq": 7,
+    "ts": "2026-12-18T11:41:32.175654Z",
+    "actor": "system:extract",
+    "action": "evidence_read",
+    "data": {
+     "read": [
+      "ev_6919d16e50c3"
+     ],
+     "manual_entry": [],
+     "proposed": [
+      "claimed_exception",
+      "effective_datetime",
+      "final_decision_present",
+      "notice_datetime",
+      "notice_language",
+      "notice_present",
+      "reason_text"
+     ],
+     "instructions_in_evidence": []
+    },
+    "hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427",
+    "prev_hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc"
+   },
+   {
+    "seq": 8,
+    "ts": "2026-12-18T11:41:32.195069Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_rider_confirmation",
+    "data": {},
+    "hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6",
+    "prev_hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427"
+   },
+   {
+    "seq": 9,
+    "ts": "2026-12-18T11:41:32.219277Z",
+    "actor": "rider",
+    "action": "facts_confirmed",
+    "data": {
+     "claimed_exception": {
+      "value": "none",
+      "source": "ev_6919d16e50c3"
+     },
+     "effective_datetime": {
+      "value": "2026-12-31T21:45",
+      "source": "ev_6919d16e50c3"
+     },
+     "final_decision_present": {
+      "value": false,
+      "source": "rider_statement"
+     },
+     "notice_datetime": {
+      "value": "2026-12-31T21:40",
+      "source": "ev_6919d16e50c3"
+     },
+     "notice_language": {
+      "value": "en",
+      "source": "ev_6919d16e50c3"
+     },
+     "notice_present": {
+      "value": true,
+      "source": "ev_6919d16e50c3"
+     },
+     "reason_text": {
+      "value": "Your account has been deactivated due to multiple customer complaints.",
+      "source": "ev_6919d16e50c3"
+     }
+    },
+    "hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1",
+    "prev_hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6"
+   },
+   {
+    "seq": 10,
+    "ts": "2026-12-18T11:41:32.307136Z",
+    "actor": "system:rules",
+    "action": "rules_evaluated",
+    "data": {
+     "rule_pack": {
+      "id": "tg-act21-2026",
+      "version": "0.1.0"
+     },
+     "applies": true,
+     "result_sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+     "not_found": [
+      "seven_day_notice",
+      "final_written_decision",
+      "notice_language"
+     ],
+     "next_deadline": "2027-01-08"
+    },
+    "hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517",
+    "prev_hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1"
+   },
+   {
+    "seq": 11,
+    "ts": "2026-12-18T11:41:32.375924Z",
+    "actor": "system:draft",
+    "action": "draft_prepared",
+    "data": {
+     "languages": [
+      "en",
+      "te"
+     ],
+     "translation_model": null
+    },
+    "hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19",
+    "prev_hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517"
+   },
+   {
+    "seq": 12,
+    "ts": "2026-12-18T11:41:32.436947Z",
+    "actor": "system:verifier",
+    "action": "drafts_verified",
+    "data": {
+     "en": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    "hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664",
+    "prev_hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19"
+   },
+   {
+    "seq": 13,
+    "ts": "2026-12-18T11:41:32.455522Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_caseworker_approval",
+    "data": {},
+    "hash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309",
+    "prev_hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664"
+   },
+   {
+    "seq": 14,
+    "ts": "2026-12-18T11:41:32.624775Z",
+    "actor": "caseworker:preview-caseworker",
+    "action": "caseworker_approved",
+    "data": {
+     "identity_method": "video_call",
+     "judgments": {
+      "reason_specific": {
+       "view": "cannot_tell",
+       "note": ""
+      },
+      "due_enquiry": {
+       "view": "cannot_tell",
+       "note": ""
+      },
+      "human_approval": {
+       "view": "cannot_tell",
+       "note": ""
+      }
+     },
+     "overrides": {},
+     "packet_source": "template",
+     "rules_sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d"
+    },
+    "hash": "6163c935163d36607d283d3549d85cda617fd1bfe43ee6f86be1872f67310d0b",
+    "prev_hash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309"
+   },
+   {
+    "seq": 15,
+    "ts": "2026-12-18T11:41:32.793123Z",
+    "actor": "caseworker:preview-caseworker",
+    "action": "filing_acknowledgement_recorded",
+    "data": {
+     "reference": "GRV-2027-000417",
+     "channel": "platform_grievance_email",
+     "filed_at": "2027-01-04T11:20",
+     "received_at": "2027-01-04T16:05",
+     "rules": {
+      "rule_pack": {
+       "id": "tg-act21-2026",
+       "version": "0.1.0"
+      },
+      "applies": true,
+      "result_sha256": "16aac2edec142a35335e47f5e7a69c77d6c687070407ff6c07bbd9495e6f93c9",
+      "not_found": [
+       "seven_day_notice",
+       "final_written_decision",
+       "notice_language"
+      ],
+      "next_deadline": "2027-01-07"
+     }
+    },
+    "hash": "5430c940008153c848d9570c749277b7c11a96280dcb1a4fecf18a28b98711c3",
+    "prev_hash": "6163c935163d36607d283d3549d85cda617fd1bfe43ee6f86be1872f67310d0b"
+   },
+   {
+    "seq": 16,
+    "ts": "2026-12-18T11:41:32.837989Z",
+    "actor": "caseworker:preview-caseworker",
+    "action": "reminders_scheduled",
+    "data": {
+     "scheduled": [
+      {
+       "deadline_id": "idrc_acknowledgement",
+       "kind": "before",
+       "at": "2027-01-05T09:00:00"
+      },
+      {
+       "deadline_id": "idrc_acknowledgement",
+       "kind": "due",
+       "at": "2027-01-07T09:00:00"
+      },
+      {
+       "deadline_id": "idrc_action_report",
+       "kind": "before",
+       "at": "2027-01-16T09:00:00"
+      },
+      {
+       "deadline_id": "idrc_action_report",
+       "kind": "due",
+       "at": "2027-01-18T09:00:00"
+      },
+      {
+       "deadline_id": "idrc_decision",
+       "kind": "before",
+       "at": "2027-02-01T09:00:00"
+      },
+      {
+       "deadline_id": "idrc_decision",
+       "kind": "due",
+       "at": "2027-02-03T09:00:00"
+      },
+      {
+       "deadline_id": "idrc_acknowledgement",
+       "kind": "demo",
+       "at": "2026-12-18T17:14:00"
+      }
+     ],
+     "cancelled": []
+    },
+    "hash": "af915f590232e477f929cc8cf837c7ff546df72e0e60e07bdff56e5e7fb689c1",
+    "prev_hash": "5430c940008153c848d9570c749277b7c11a96280dcb1a4fecf18a28b98711c3"
+   }
+  ],
+  "chain": {
+   "ok": true,
+   "broken_at": null,
+   "count": 16
+  }
+ }
+}

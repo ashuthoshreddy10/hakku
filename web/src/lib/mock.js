@@ -17,7 +17,28 @@ const CONSENT = {
 const QUESTIONS = ["work_state", "platform", "action_type", "earlier_warning_reported", "registration_status"];
 const LABELS = {
   draft: "Waiting for rider consent", intake: "Collecting evidence", processing: "Reading the evidence",
+  waiting_for_rider_confirmation: "Waiting for rider to confirm facts",
+  waiting_for_caseworker_review: "Waiting for caseworker review",
 };
+const READ_DELAY_MS = 2500; // stands in for the evidence-reading pipeline
+
+// Fixed example suggestions: the preview has no model, so it does not pretend to read files.
+function exampleProposals(c) {
+  const img = c.evidence.find((e) => e.state === "sealed" && !e.duplicate_of && e.type !== "voice_note");
+  const src = img ? img.evidence_id : null;
+  const p = (name, value, quote, confidence, note = null) =>
+    ({ name, value, source_evidence_id: value === null ? null : src, quote, confidence, note, alternatives: [] });
+  return [
+    p("notice_present", true, "", "high"),
+    p("notice_datetime", "2026-12-31T21:40", "31 Dec, 9:40 PM", "high"),
+    p("effective_datetime", "2026-12-31T21:40", "", "low", "Not stated; assumed to be when the message was sent."),
+    p("reason_text", "Your account has been deactivated due to multiple customer complaints.",
+      "deactivated due to multiple customer complaints", "high"),
+    p("claimed_exception", "none", "", "medium"),
+    p("notice_language", "en", "", "high"),
+    { ...p("final_decision_present", false, "", "low", "No final decision was uploaded."), source_evidence_id: null },
+  ];
+}
 const blobs = new Map(); // evidence id -> File, for this page session only
 
 const load = () => JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -67,6 +88,14 @@ function view(c) {
     answers: c.answers,
     answers_complete: QUESTIONS.every((q) => q in c.answers),
     evidence: c.evidence.map((e) => ({ ...e })),
+    facts_confirmed: !!c.confirmedAt,
+    confirm: c.status === "waiting_for_rider_confirmation" && !c.confirmedAt ? {
+      proposals: exampleProposals(c),
+      evidence_urls: Object.fromEntries(c.evidence.filter((e) => blobs.has(e.evidence_id) && e.type !== "voice_note"
+        && e.state === "sealed" && !e.duplicate_of)
+        .map((e) => [e.evidence_id, URL.createObjectURL(blobs.get(e.evidence_id))])),
+      transcript: null, manual_entry: [],
+    } : undefined,
     preview: true,
   };
 }
@@ -110,7 +139,23 @@ async function seal(id, token, evidenceId) {
 export const api = {
   async getCase(id, token) {
     await delay(150);
-    return view(get(id, token));
+    const c = get(id, token);
+    if (c.status === "processing" && Date.now() - c.submittedAt > READ_DELAY_MS) {
+      c.status = "waiting_for_rider_confirmation";
+      put(c);
+    }
+    return view(c);
+  },
+  async confirm(id, token, body) {
+    await delay(300);
+    const c = get(id, token);
+    if (c.status !== "waiting_for_rider_confirmation" || c.confirmedAt) throw new MockError(409, "facts can be confirmed only once");
+    for (const r of ["notice_present", "claimed_exception", "final_decision_present"]) {
+      if (body.facts?.[r]?.value === null || body.facts?.[r]?.value === undefined) throw new MockError(400, `${r} must be answered`);
+    }
+    Object.assign(c, { facts: body.facts, confirmedAt: Date.now(), status: "waiting_for_caseworker_review" });
+    put(c);
+    return view(c);
   },
   async consent(id, token, body) {
     await delay(200);
@@ -156,7 +201,13 @@ export const api = {
     const sealed = c.evidence.filter((e) => e.state === "sealed" && !e.duplicate_of);
     if (c.status !== "intake" || sealed.length < 1) throw new MockError(409, "at least one sealed evidence file is needed");
     c.status = "processing";
+    c.submittedAt = Date.now();
     put(c);
     return view(c);
   },
 };
+
+// For the caseworker preview console: rider preview cases created in this browser.
+export function listPreviewCases() {
+  return Object.values(load()).sort((a, b) => b.createdAt - a.createdAt);
+}

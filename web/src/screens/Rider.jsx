@@ -351,15 +351,181 @@ function Recorder({ t, onFile }) {
   );
 }
 
+// ---------------------------------------------------------------- confirm facts
+
+// What the rider confirms. Order matters: it follows the story. Only these reach the rule
+// engine, and only after the rider presses confirm.
+const FACTS = [
+  ["notice_present", "bool", true],
+  ["notice_datetime", "datetime", false, "notice"],
+  ["effective_datetime", "datetime", false],
+  ["reason_text", "text", false, "notice"],
+  ["claimed_exception", "enum", true, null, [["none", "e_none"], ["fraud", "e_fraud"], ["threat", "e_threat"], ["other", "e_other"]]],
+  ["notice_language", "enum", false, "notice", [["te", "తెలుగు"], ["hi", "हिन्दी"], ["en", "English"], ["ur", "اردو"], ["other", "a_other"]]],
+  ["reasons_datetime", "datetime", false, "notice"],
+  ["earlier_notice_datetime", "datetime", false, "earlier"],
+  ["final_decision_present", "bool", true],
+];
+const CONFLICTS = { platform: QUESTIONS[1][1], action_type: QUESTIONS[2][1] };
+
+function initialValues(data) {
+  const props = Object.fromEntries((data.confirm?.proposals || []).map((p) => [p.name, p]));
+  const v = {};
+  for (const [name, kind] of FACTS) v[name] = props[name] ? props[name].value : kind === "bool" ? null : null;
+  for (const name of Object.keys(CONFLICTS)) if (props[name]) v[name] = props[name].value;
+  return { values: v, props };
+}
+
+export function ConfirmScreen({ t, data, link, onDone }) {
+  const [{ values: start, props }] = useState(() => initialValues(data));
+  const [values, setValues] = useState(start);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const c = data.confirm || {};
+  const set = (name, v) => setValues((x) => ({ ...x, [name]: v }));
+  const show = (cond) => !cond || (cond === "notice" ? values.notice_present === true
+    : data.answers?.earlier_warning_reported !== "no" || props.earlier_notice_datetime);
+  const visible = FACTS.filter(([, , , cond]) => show(cond));
+  const missing = visible.filter(([n, , req]) => req && (values[n] === null || values[n] === undefined));
+
+  async function confirm() {
+    setBusy(true);
+    setError(null);
+    const facts = {};
+    for (const [name] of FACTS) {
+      const shown = visible.some(([n]) => n === name);
+      const value = shown ? values[name] ?? null : null;
+      facts[name] = { value: value === "" ? null : value, source_evidence_id: props[name]?.source_evidence_id ?? null };
+    }
+    for (const name of Object.keys(CONFLICTS)) {
+      if (props[name]) facts[name] = { value: values[name], source_evidence_id: props[name].source_evidence_id ?? null };
+    }
+    try {
+      onDone(await api.confirm(link.id, link.token, { facts }));
+    } catch (e) {
+      setError(e.status === 0 ? t("network") : e.message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="screen">
+      <Step n={4} t={t} />
+      <h1>{t("confirmTitle")}</h1>
+      <p className="lead">{(c.proposals || []).length ? t("confirmIntro") : t("noProposals")}</p>
+      {data.preview && <p className="fine" lang="en">Preview: these suggestions are fixed examples, not read from your files.</p>}
+
+      {Object.keys(c.evidence_urls || {}).length > 0 && (
+        <div className="thumbs" aria-label={t("yourFiles")}>
+          {Object.entries(c.evidence_urls).map(([id, url]) => (
+            <a key={id} href={url} target="_blank" rel="noreferrer">
+              <img src={url} alt={t("foundInFile")} onError={(e) => { e.currentTarget.parentElement.hidden = true; }} />
+            </a>
+          ))}
+        </div>
+      )}
+
+      {c.transcript && (
+        <div className="transcript">
+          <h2>{t("yourVoiceNote")}</h2>
+          <p>{c.transcript.text}</p>
+          {c.transcript.low_confidence && <p className="warn-note">{t("transcriptLow")}</p>}
+        </div>
+      )}
+
+      {Object.entries(CONFLICTS).map(([name, options]) => props[name] && (
+        <FactCard key={name} t={t} label={t("f_" + name)} prop={props[name]} urls={c.evidence_urls} required>
+          <Choices t={t} options={options} value={values[name]} onChange={(v) => set(name, v)} />
+        </FactCard>
+      ))}
+
+      {visible.map(([name, kind, req, , options]) => (
+        <FactCard key={name} t={t} label={t("f_" + name)} prop={props[name]} urls={c.evidence_urls}
+          required={req} missing={req && (values[name] === null || values[name] === undefined)}>
+          {kind === "bool" && <Choices t={t} options={[[true, "a_yes"], [false, "a_no"]]} value={values[name]}
+            onChange={(v) => set(name, v)} />}
+          {kind === "enum" && <Choices t={t} options={options} value={values[name]} onChange={(v) => set(name, v)}
+            allowNone={!req} />}
+          {kind === "datetime" && <DateTimeField t={t} value={values[name]} onChange={(v) => set(name, v)} />}
+          {kind === "text" && (
+            <textarea className="text-in" rows={3} maxLength={500} value={values[name] || ""}
+              placeholder={t("reasonPlaceholder")} onChange={(e) => set(name, e.target.value || null)} />
+          )}
+        </FactCard>
+      ))}
+
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="submit-area">
+        <button className="primary" disabled={busy || missing.length > 0} onClick={confirm}>{t("confirmButton")}</button>
+        <p className="fine center">{t("confirmHint")}</p>
+      </div>
+    </section>
+  );
+}
+
+function FactCard({ t, label, prop, urls, required, missing, children }) {
+  // Show the screenshot beside a fact only when the fact quotes it; all files are shown once above.
+  const img = prop?.quote && prop.source_evidence_id && urls?.[prop.source_evidence_id];
+  const low = prop && prop.confidence === "low";
+  return (
+    <fieldset className={"fact" + (low ? " low" : "") + (missing ? " missing" : "")}>
+      <legend>{label}{required && <span className="req" title={t("required")}> *</span>}</legend>
+      {(img || prop?.quote) && (
+        <div className="source">
+          {img && <a href={img} target="_blank" rel="noreferrer"><img src={img} alt={t("foundInFile")} /></a>}
+          {prop?.quote && <q lang="und">{prop.quote}</q>}
+        </div>
+      )}
+      {low && <p className="warn-note">{t("checkCarefully")}</p>}
+      {children}
+    </fieldset>
+  );
+}
+
+function Choices({ t, options, value, onChange, allowNone }) {
+  const opts = allowNone ? [...options, [null, "notKnown"]] : options;
+  return (
+    <div className="chips">
+      {opts.map(([v, label]) => (
+        <button key={String(v)} type="button" className={"chip" + (value === v ? " on" : "")} aria-pressed={value === v}
+          onClick={() => onChange(v)}>
+          {label.startsWith("a_") || label.startsWith("e_") || label === "notKnown" ? t(label) : label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function DateTimeField({ t, value, onChange }) {
+  const [d, tm] = (value || "").split("T");
+  const emit = (date, time) => onChange(date ? (time ? `${date}T${time}` : date) : null);
+  return (
+    <div className="dt">
+      <label>{t("dateLabel")}<input type="date" value={d || ""} min="2024-01-01" max="2028-12-31"
+        onChange={(e) => emit(e.target.value, tm)} /></label>
+      <label>{t("timeLabel")}<input type="time" value={tm || ""} disabled={!d}
+        onChange={(e) => emit(d, e.target.value)} /></label>
+      {value && <button type="button" className="link" onClick={() => onChange(null)}>{t("notKnown")}</button>}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- after submit
 
-export function SentScreen({ t, data }) {
+export function SentScreen({ t, data, onPoll }) {
+  const waiting = data.status === "processing" || (data.status === "waiting_for_rider_confirmation" && !data.facts_confirmed);
+  useEffect(() => {
+    if (!waiting || !onPoll) return undefined;
+    const id = setInterval(onPoll, 5000);
+    return () => clearInterval(id);
+  }, [waiting, onPoll]);
+  const confirmed = data.facts_confirmed || !["processing", "waiting_for_rider_confirmation"].includes(data.status);
   return (
     <section className="screen">
       <Step n={4} t={t} />
       <div className="done-mark" aria-hidden="true">✓</div>
-      <h1 className="center">{t("sentTitle")}</h1>
-      <p className="lead center">{t("sentBody")}</p>
+      <h1 className="center">{t(confirmed ? "confirmedTitle" : "sentTitle")}</h1>
+      <p className="lead center">{t(confirmed ? "confirmedBody" : "sentBody")}</p>
       <dl className="status">
         <dt>{t("statusNow")}</dt>
         <dd>{t("st_" + data.status) === "st_" + data.status ? data.status_label : t("st_" + data.status)}</dd>
