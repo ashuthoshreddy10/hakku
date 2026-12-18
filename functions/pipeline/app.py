@@ -30,6 +30,6 @@ def escalate(event, _context):
     err = event.get("error") or {}
     data = {"error": str(err.get("Error", "unknown"))[:100], "cause": str(err.get("Cause", ""))[:300]}
     Store().record(event["case_id"], actor="system:pipeline", action="escalated_to_caseworker", data=data,
-                   set_meta={"taskToken": "", "escalated": True, "escalatedAt": iso(utcnow()),
+                   set_meta={"taskToken": "", "resumePending": False, "escalated": True, "escalatedAt": iso(utcnow()),
                              "escalationReason": data["error"]})
     return {"case_id": event["case_id"], "escalated": True}

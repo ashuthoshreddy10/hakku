@@ -17,9 +17,11 @@
         {"StartAt": "Extract", "States": {
           "Extract": {
             "Type": "Task", "Resource": "${ExtractArn}",
+            "Comment": "Model calls are bounded inside the function (it stops calling the model before its own timeout), so only Lambda service errors, which happen before any model call, are retried. Anything else goes to manual entry; no model call is repeated.",
             "Parameters": {"case_id.$": "$.case_id"},
             "ResultPath": null,
-            "Retry": [{"ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 3, "MaxAttempts": 2, "BackoffRate": 2}],
+            "TimeoutSeconds": 330,
+            "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.SdkClientException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 3, "MaxAttempts": 2, "BackoffRate": 2}],
             "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.extract_error", "Next": "ManualEntry"}],
             "End": true},
           "ManualEntry": {"Type": "Pass", "Comment": "No proposals: the rider types the facts on the confirmation screen.", "End": true}}},
@@ -75,11 +77,12 @@
     },
     "Draft": {
       "Type": "Task",
-      "Comment": "English packet from a template; Bedrock only translates it.",
+      "Comment": "English packet from a template; Bedrock only translates it. The translation call is bounded inside the function and a failed translation leaves the English packet standing, so only Lambda service errors are retried: no model call is repeated.",
       "Resource": "${DraftArn}",
       "Parameters": {"case_id.$": "$.case_id"},
       "ResultPath": null,
-      "Retry": [{"ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 3, "MaxAttempts": 2, "BackoffRate": 2}],
+      "TimeoutSeconds": 330,
+      "Retry": [{"ErrorEquals": ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.SdkClientException", "Lambda.TooManyRequestsException"], "IntervalSeconds": 3, "MaxAttempts": 2, "BackoffRate": 2}],
       "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EscalateToQueue"}],
       "Next": "VerifyDraft"
     },

@@ -43,8 +43,9 @@ def content_for(e: dict, data: bytes) -> list:
     return [block, {"text": hint + " Record what it shows."}]
 
 
-def handler(event, _context):
+def handler(event, context):
     case_id = event["case_id"]
+    deadline = bedrock.deadline_from(context)
     bucket = os.environ["BUCKET_NAME"]
     items = store().items(case_id)
     meta = next(i for i in items if i["SK"] == "META")
@@ -54,11 +55,19 @@ def handler(event, _context):
                       key=lambda x: x["createdAt"])
     results, puts, failed = [], [], []
     for e in evidence:
+        if bedrock.time_left(deadline) < bedrock.MODEL_BUDGET:
+            # Out of time for another model call: the rider types this file's facts instead.
+            failed.append(e["evidenceId"])
+            puts.append({"item": {"PK": f"CASE#{case_id}", "SK": f"EXTRACTION#{e['evidenceId']}",
+                                  "evidenceId": e["evidenceId"], "status": "manual_entry",
+                                  "error": "not read: time limit for this step reached",
+                                  "expiresAt": meta.get("expiresAt")}})
+            continue
         obj = s3().get_object(Bucket=bucket, Key=e["s3Key"], VersionId=e["versionId"])
         data = obj["Body"].read()
         try:
             r = bedrock.call_tool(system=X.SYSTEM, content=content_for(e, data), tool=X.TOOL,
-                                  models=bedrock.models("EXTRACT_MODEL_ID"))
+                                  models=bedrock.models("EXTRACT_MODEL_ID"), deadline=deadline)
         except Exception as err:  # noqa: BLE001 - any model failure falls back to manual entry
             failed.append(e["evidenceId"])
             puts.append({"item": {"PK": f"CASE#{case_id}", "SK": f"EXTRACTION#{e['evidenceId']}",

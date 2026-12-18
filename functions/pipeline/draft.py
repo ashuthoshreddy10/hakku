@@ -42,8 +42,9 @@ def system_prompt(lang: str) -> str:
     )
 
 
-def handler(event, _context):
+def handler(event, context):
     case_id = event["case_id"]
+    deadline = bedrock.deadline_from(context)
     items = store().items(case_id)
     meta = next(i for i in items if i["SK"] == "META")
     rules = next(i for i in items if i["SK"] == "RULES#latest")
@@ -56,7 +57,8 @@ def handler(event, _context):
     if lang in LANG_NAMES:
         try:
             r = bedrock.call_tool(system=system_prompt(lang), content=[{"text": pk["text"]}], tool=TOOL,
-                                  models=bedrock.models("DRAFT_MODEL_ID"), max_tokens=4000)
+                                  models=bedrock.models("DRAFT_MODEL_ID"), max_tokens=4000,
+                                  deadline=deadline)
             translated = r["model"]
             puts.append({"item": {"PK": f"CASE#{case_id}", "SK": f"DRAFT#{lang}", "language": lang,
                                   "text": str(r["input"].get("translation", "")), "source": "translation",

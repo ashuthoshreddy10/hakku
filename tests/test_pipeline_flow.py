@@ -43,7 +43,7 @@ def steps(aws, monkeypatch):  # noqa: F811
     monkeypatch.setattr(extract, "_s3", None)
     replies = {"record_evidence_fields": [NOTICE]}
 
-    def fake_call_tool(*, system, content, tool, models, max_tokens=1500):
+    def fake_call_tool(*, system, content, tool, models, max_tokens=1500, deadline=None):
         name = tool["toolSpec"]["name"]
         if name == "record_translation":
             text = next(b["text"] for b in content if "text" in b)
@@ -221,6 +221,32 @@ def test_translation_that_changes_a_date_is_rejected(steps):
     out = steps["draft"].verify_handler({"case_id": cid}, None)
     assert out["verified"]["te"] is False
     assert steps["store"].items(cid, "DRAFT#te")[0]["status"] == "rejected"
+
+
+def test_draft_passes_its_deadline_and_english_stands_without_time(steps, monkeypatch):
+    import time
+
+    import bedrock
+    seen = {}
+
+    def out_of_time(*, system, content, tool, models, max_tokens=1500, deadline=None):
+        seen["left"] = bedrock.time_left(deadline)
+        raise bedrock.ModelError("not enough time left to call the model")
+
+    class Ctx:
+        def get_remaining_time_in_millis(self):
+            return 60_000
+
+    monkeypatch.setattr(bedrock, "call_tool", out_of_time)
+    cid, *_ = confirmed(steps)
+    steps["rules"].handler({"case_id": cid}, None)
+    started = time.monotonic()
+    steps["draft"].handler({"case_id": cid}, Ctx())
+    assert seen["left"] <= 60 - 15 - (time.monotonic() - started) + 1  # deadline keeps a 15 s reserve
+    out = steps["draft"].verify_handler({"case_id": cid}, None)
+    assert out["verified"] == {"en": True}
+    drafts = {d["language"]: d for d in steps["store"].items(cid, "DRAFT#")}
+    assert drafts["te"]["status"] == "failed" and drafts["en"]["status"] == "verified"
 
 
 def test_caseworker_pause_after_confirmation(steps):

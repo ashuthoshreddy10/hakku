@@ -46,6 +46,17 @@ sam deploy
 confirm the change set. Note the outputs: `ApiUrl`, `UserPoolId`, `UserPoolClientId`,
 `EvidenceBucketName`, `CasesTableName`.
 
+Functions are named `hakku-<stage>-<step>` (for example `hakku-demo-extract`), each with its own
+log group `/aws/lambda/hakku-<stage>-<step>` created first, kept 3 days and deleted with the
+stack. Only one stack per stage can exist in an account and Region.
+
+If you created a change set from an older version of the template, do not execute it: delete
+it and run `sam deploy` again, which creates a fresh one.
+
+```bash
+aws cloudformation delete-change-set --stack-name hakku-demo --change-set-name <old change set name> --region ap-south-1
+```
+
 Optional reminder e-mails: SES in ap-south-1 is in sandbox mode, so verify both addresses
 first, then add `ReminderEmail=<caseworker address> SesFrom=<verified sender>` to the
 parameter overrides. Without them, reminders are still recorded on the case and shown in
@@ -106,6 +117,88 @@ a demo reminder about two minutes after approval. Then check:
 
 ## Teardown
 
-Evidence versions locked in compliance mode cannot be deleted by anyone until their
-retention ends (1 day in the demo). The bucket is retained when the stack is deleted;
-empty and delete it after retention has passed.
+Do this after the video, so nothing keeps billing. The judges' replay at `/replay` needs no
+backend; keep the Amplify app only if you want that page online (step 7).
+
+What survives `sam delete` of the main stack, and is handled below: the evidence bucket
+(retained on purpose), the SAM artifact bucket and its stack, the Amplify app, the KMS key's
+waiting period, any log group Lambda created outside the stack, and your deploy credentials.
+
+**1. Wait for the evidence lock to end.** Evidence versions are locked in compliance mode for
+1 day after sealing. Nobody, not even the root user, can delete them earlier. Check a recent
+version's "Retain until" date in the S3 console.
+
+**2. Empty the evidence bucket**, including every object version and delete marker. S3 console
+-> Buckets -> the `EvidenceBucketName` output -> **Empty** -> type `permanently delete`. The
+button removes all versions and delete markers. From a terminal instead (needs Python with
+boto3, as installed for the evaluation):
+
+```bash
+python3 -c "import boto3; boto3.resource('s3', region_name='ap-south-1').Bucket('<EvidenceBucketName>').object_versions.delete()"
+```
+
+If anything is still locked, S3 refuses those versions: wait and run it again. If you skip
+this, the bucket's lifecycle rule still deletes the files within about 8 days, but the empty
+delete markers stay until you empty the bucket, and a bucket with markers cannot be deleted.
+
+**3. Delete the stack.**
+
+```bash
+sam delete --stack-name hakku-demo --region ap-south-1
+```
+
+This deletes the API, functions, their 14 log groups, the table, Cognito user pool, state
+machine, schedule group (and every reminder schedule in it), IAM roles, and schedules the
+KMS key for deletion. The evidence bucket is retained by design.
+
+**4. Delete the evidence bucket** once it is empty:
+
+```bash
+aws s3api delete-bucket --bucket <EvidenceBucketName> --region ap-south-1
+```
+
+**5. KMS key.** CloudFormation schedules the key for deletion with a 30-day waiting period;
+it is deleted automatically at the end. Check its state (Pending deletion) in KMS -> Customer
+managed keys. See the KMS pricing page for how the waiting period is billed; the key costs
+about $1 a month at most.
+
+**6. Leftover log groups.** The stack deletes the log groups it created. Check for any made
+outside it (for example by an earlier deploy attempt) and delete them:
+
+```bash
+aws logs describe-log-groups --log-group-name-prefix /aws/lambda/hakku- --region ap-south-1 --query "logGroups[].logGroupName"
+```
+
+```bash
+aws logs delete-log-group --log-group-name <name> --region ap-south-1
+```
+
+**7. Amplify app.** Amplify console -> the app -> App settings -> General settings -> **Delete
+app** (or `aws amplify delete-app --app-id <app id> --region ap-south-1`). Skip this only if
+you keep `/replay` online; hosting a static site of this size costs cents a month.
+
+**8. SAM artifact bucket and stack.** `sam deploy` created a stack named
+`aws-sam-cli-managed-default` with a versioned bucket holding the uploaded code. Find the
+bucket, empty it (console **Empty**, or the Python line in step 2 with its name), then delete
+the stack:
+
+```bash
+aws cloudformation describe-stack-resources --stack-name aws-sam-cli-managed-default --region ap-south-1 --query "StackResources[?ResourceType=='AWS::S3::Bucket'].PhysicalResourceId"
+```
+
+```bash
+aws cloudformation delete-stack --stack-name aws-sam-cli-managed-default --region ap-south-1
+```
+
+**9. Other leftovers (free, optional):** finished Step Functions executions and failed
+Transcribe job records expire on their own; verified SES identities (if you set reminder
+e-mails) can be removed in SES -> Identities; Bedrock model access is a setting, not a
+resource.
+
+**10. Deploy credentials.** Sign out of the browser-based CLI session (`aws logout --profile
+hakku` on CLI versions that have it) or remove the `hakku` profile from `~/.aws/config` and
+`~/.aws/credentials`. If you created an IAM user or access key for the deploy, delete the key
+(IAM -> Users -> Security credentials) or the whole user.
+
+**11. Check.** The next day, look at Billing -> Bills and Cost Explorer for ap-south-1, and
+Resource Groups -> Tag Editor (Region ap-south-1, all resource types) for anything left.

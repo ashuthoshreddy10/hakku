@@ -19,14 +19,14 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import boto3
-from botocore.exceptions import ClientError
+from botocore.config import Config
 
 from hakku_rules import packet as P
 from hakku_rules import status as S
 from hakku_rules import verify as V
 from hakku_rules.engine import Engine
 from hakku_rules.wording import RESULT_TEXT
-from hakku_store import caps, cases, reminders, ruling
+from hakku_store import caps, cases, reminders, resume, ruling
 from hakku_store.facts import FactError, clean_value
 from hakku_store.http import HttpError, body, handle, path_id, respond, route
 from hakku_store.store import ConflictError, Store, iso, utcnow
@@ -40,6 +40,9 @@ MAX_EDIT = 12000
 HIDDEN_META = ("linkHash", "taskToken", "PK", "SK", "GSI1PK", "GSI1SK")
 
 VIEW_URL_SECONDS = 300
+STALL_MINUTES = 15  # "processing" this long with no confirmed run start is shown as needing attention
+# One attempt per call inside botocore; hakku_store.resume does the bounded, classified retries.
+SFN_CONFIG = Config(retries={"total_max_attempts": 1}, connect_timeout=2, read_timeout=4)
 
 _store: Store | None = None
 _s3 = None
@@ -62,7 +65,7 @@ def engine() -> Engine:
 def sfn():
     global _sfn
     if _sfn is None:
-        _sfn = boto3.client("stepfunctions")
+        _sfn = boto3.client("stepfunctions", config=SFN_CONFIG)
     return _sfn
 
 
@@ -107,14 +110,31 @@ def create_case(event):
                                        label=str(b.get("label") or ""), app_url=os.environ.get("APP_URL", "")))
 
 
+def attention(m: dict, now: str | None = None) -> str | None:
+    """Why a case needs the caseworker's attention, if it does."""
+    if m.get("escalated"):
+        return m.get("escalationReason") or "escalated"
+    if m.get("resumePending"):
+        return "resume_pending"
+    if m.get("status") == S.PROCESSING and not m.get("pipelineStartedAt") and m.get("submittedAt"):
+        cutoff = iso(utcnow() - timedelta(minutes=STALL_MINUTES)) if now is None else now
+        if m["submittedAt"] < cutoff:
+            return "pipeline_not_started"
+    return None
+
+
 def queue(event):
     caseworker(event)
-    return respond(200, {"cases": [{
-        "case_id": m["caseId"], "status": m["status"], "status_label": S.LABELS.get(m["status"], m["status"]),
-        "synthetic": m.get("synthetic"), "label": m.get("label"), "language": m.get("language"),
-        "next_deadline": m.get("nextDeadline"), "updated_at": m.get("updatedAt"),
-        "escalated": bool(m.get("escalated")), "escalation_reason": m.get("escalationReason"),
-    } for m in store().queue()]})
+    rows = []
+    for m in store().queue():
+        why = attention(m)
+        rows.append({
+            "case_id": m["caseId"], "status": m["status"], "status_label": S.LABELS.get(m["status"], m["status"]),
+            "synthetic": m.get("synthetic"), "label": m.get("label"), "language": m.get("language"),
+            "next_deadline": m.get("nextDeadline"), "updated_at": m.get("updatedAt"),
+            "escalated": why is not None, "escalation_reason": why,
+        })
+    return respond(200, {"cases": rows})
 
 
 def load(event) -> dict:
@@ -182,6 +202,9 @@ def approve(event):
     sub = caseworker(event)
     meta = load(event)
     case_id = meta["caseId"]
+    if meta["status"] == S.READY_FOR_FILING and meta.get("resumePending") and meta.get("taskToken"):
+        # The approval is already recorded but the pipeline could not be resumed: retry the resume only.
+        return _after_approval(case_id, meta["taskToken"], sub)
     if meta["status"] != S.WAITING_CASEWORKER_REVIEW:
         raise HttpError(409, f"case is '{S.LABELS.get(meta['status'], meta['status'])}', not waiting for review")
     b = body(event)
@@ -254,7 +277,7 @@ def approve(event):
                           "overrides": overrides, "packetSource": source, "expiresAt": meta.get("expiresAt")}})
     token = meta.get("taskToken")
     set_meta = {"status": S.READY_FOR_FILING, "approvedAt": now, "approvedBy": f"caseworker:{sub}",
-                "identityVerifiedAt": now, "identityMethod": b["identity_method"], "taskToken": ""}
+                "identityVerifiedAt": now, "identityMethod": b["identity_method"]}  # token kept until resumed
     if overrides:
         set_meta.update(rules_meta)
     try:
@@ -266,19 +289,27 @@ def approve(event):
                        set_meta=set_meta, puts=puts, updates=updates)
     except ConflictError as e:
         raise HttpError(409, "case changed; reload") from e
-    warning = None
+    return _after_approval(case_id, token, sub)
+
+
+def _after_approval(case_id: str, token: str | None, sub: str):
+    """Resume the paused run (which then schedules the reminders). If the run is gone (timed out),
+    schedule the reminders here. If it could not be reached just now, keep the token and ask the
+    caseworker to press Approve again, which retries the resume only."""
     if token:
-        try:
-            sfn().send_task_success(taskToken=token, output=json.dumps({"case_id": case_id}))
-        except ClientError as e:
-            token = None
-            store().record(case_id, actor="system:caseworker_api", action="resume_failed",
-                           data={"error": e.response["Error"]["Code"]})
-    if not token:  # pipeline gone (timed out): schedule reminders here instead
-        try:
-            reminders.schedule_case(store(), scheduler(), case_id, filed=False, actor=f"caseworker:{sub}")
-        except Exception as e:  # noqa: BLE001 - approval stands; the caseworker is told
-            warning = f"reminders were not scheduled ({type(e).__name__})"
+        outcome, _ = resume.settle(store(), sfn(), case_id, token, actor="system:caseworker_api",
+                                   output=json.dumps({"case_id": case_id}))
+        if outcome == resume.PENDING:
+            raise HttpError(503, "Approval saved, but the case pipeline could not be resumed just now. "
+                                 "Press Approve again in a minute to retry.", saved=True)
+        if outcome == resume.RESUMED:
+            return respond(200, {"case_id": case_id, "status": S.READY_FOR_FILING,
+                                 "status_label": S.LABELS[S.READY_FOR_FILING], "warning": None})
+    warning = None  # no paused run any more: schedule reminders here instead
+    try:
+        reminders.schedule_case(store(), scheduler(), case_id, filed=False, actor=f"caseworker:{sub}")
+    except Exception as e:  # noqa: BLE001 - approval stands; the caseworker is told
+        warning = f"reminders were not scheduled ({type(e).__name__})"
     return respond(200, {"case_id": case_id, "status": S.READY_FOR_FILING,
                          "status_label": S.LABELS[S.READY_FOR_FILING], "warning": warning})
 
