@@ -12,6 +12,7 @@ The token travels in the X-Hakku-Link header, never in the URL path or query.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 from pathlib import Path
@@ -19,14 +20,17 @@ from pathlib import Path
 import boto3
 import yaml
 from botocore.config import Config
+from botocore.exceptions import ClientError
 
 from hakku_rules import status as S
 from hakku_store import caps
+from hakku_store import facts as F
 from hakku_store import evidence as E
 from hakku_store.http import HttpError, body, handle, header, path_id, respond, route
 from hakku_store.store import ConflictError, Store, iso, utcnow
 
 UPLOAD_URL_SECONDS = 300
+VIEW_URL_SECONDS = 600
 LANGS = {"te", "hi", "en", "ur"}
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 CONSENT = yaml.safe_load(
@@ -93,8 +97,29 @@ def view(case_id: str) -> dict:
     meta = next(i for i in items if i["SK"] == "META")
     evidence = [i for i in items if i["SK"].startswith("EVIDENCE#")]
     answers = {i["name"]: i["value"] for i in items
-               if i["SK"].startswith("FACT#") and i.get("source") == "rider_answer"}
-    return rider_view(meta, evidence, answers)
+               if i["SK"].startswith("FACT#") and i["name"] in ANSWER_CHOICES}
+    v = rider_view(meta, evidence, answers)
+    v["facts_confirmed"] = bool(meta.get("riderConfirmedAt"))
+    if meta["status"] == S.WAITING_RIDER_CONFIRMATION and not meta.get("riderConfirmedAt"):
+        v["confirm"] = confirm_view(items, evidence)
+    return v
+
+
+def confirm_view(items: list[dict], evidence: list[dict]) -> dict:
+    """What the rider checks: proposed facts, each linked to the screenshot it came from."""
+    bucket = os.environ["BUCKET_NAME"]
+    urls = {e["evidenceId"]: s3().generate_presigned_url(
+                "get_object", ExpiresIn=VIEW_URL_SECONDS,
+                Params={"Bucket": bucket, "Key": e["s3Key"], "VersionId": e["versionId"]})
+            for e in evidence if e["state"] == "sealed" and e["type"] != "voice_note"}
+    proposals = [{"name": p["SK"].split("#", 1)[1],
+                  **{k: p.get(k) for k in ("value", "source_evidence_id", "quote", "confidence", "note", "alternatives")}}
+                 for p in items if p["SK"].startswith("PROPOSAL#") and not p["SK"].startswith("PROPOSAL#_")]
+    transcript = next(({"text": t["text"], "low_confidence": t.get("lowConfidence", False), "note": t.get("note")}
+                       for t in items if t["SK"].startswith("TRANSCRIPT#")), None)
+    manual = [x["evidenceId"] for x in items if x["SK"].startswith("EXTRACTION#") and x["status"] != "ok"]
+    return {"proposals": sorted(proposals, key=lambda p: p["name"]), "evidence_urls": urls,
+            "transcript": transcript, "manual_entry": manual, "fact_specs": sorted(F.SPECS)}
 
 
 def rider_view(meta: dict, evidence: list[dict], answers: dict | None = None) -> dict:
@@ -245,8 +270,42 @@ def submit(event):
 
 
 def confirm(event):
-    authorise(event)
-    raise HttpError(501, "fact confirmation is built with the pipeline")
+    """Rider confirms (or corrects) every fact. Only now can the rule engine use them."""
+    meta = authorise(event)
+    case_id = meta["caseId"]
+    if meta["status"] != S.WAITING_RIDER_CONFIRMATION or meta.get("riderConfirmedAt"):
+        raise HttpError(409, "facts can be confirmed only once, when Hakku asks")
+    if not meta.get("taskToken"):
+        raise HttpError(409, "case is not waiting for confirmation")
+    sealed = {e["evidenceId"]: e for e in store().evidence(case_id) if e["state"] == "sealed"}
+    try:
+        facts = F.clean(body(event).get("facts"), set(sealed))
+    except F.FactError as e:
+        raise HttpError(400, str(e)) from e
+    proposals = {p["SK"].split("#", 1)[1]: p for p in store().items(case_id, "PROPOSAL#")}
+    now = iso(utcnow())
+    puts = []
+    for name, (value, src) in sorted(facts.items()):
+        prop = proposals.get(name)
+        puts.append({"item": {"PK": f"CASE#{case_id}", "SK": f"FACT#{name}", "name": name, "value": value,
+                              "source": "rider_confirmed", "sourceEvidenceId": src or "rider_statement",
+                              "confirmed": True, "confirmedAt": now,
+                              "proposedValue": prop.get("value") if prop else None,
+                              "changedFromProposal": bool(prop) and prop.get("value") != value,
+                              "expiresAt": meta.get("expiresAt")}})
+    try:
+        store().record(case_id, actor="rider", action="facts_confirmed", expect_status=S.WAITING_RIDER_CONFIRMATION,
+                       data={n: {"value": v, "source": s or "rider_statement"} for n, (v, s) in sorted(facts.items())},
+                       set_meta={"riderConfirmedAt": now, "taskToken": ""}, puts=puts)
+    except ConflictError as e:
+        raise HttpError(409, "case changed; reload") from e
+    try:
+        sfn().send_task_success(taskToken=meta["taskToken"], output=json.dumps({"case_id": case_id}))
+    except ClientError as e:
+        store().record(case_id, actor="system:rider_api", action="resume_failed",
+                       data={"error": e.response["Error"]["Code"]})
+        raise HttpError(409, "this case timed out; your union caseworker will follow up") from e
+    return respond(200, view(case_id))
 
 
 ROUTES = {
