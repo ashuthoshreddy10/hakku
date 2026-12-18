@@ -39,6 +39,14 @@ Parameters:
     Type: String
     Default: "*"
     Description: Amplify app origin. Tighten to the real domain after first deploy.
+  ReminderEmail:
+    Type: String
+    Default: ""
+    Description: Optional caseworker address for deadline reminder e-mails (SES sandbox - verify it first).
+  SesFrom:
+    Type: String
+    Default: ""
+    Description: Optional verified SES sender address. Reminders are always recorded on the case either way.
 
 Globals:
   Function:
@@ -83,7 +91,7 @@ Resources:
         - {AttributeName: PK, KeyType: HASH}
         - {AttributeName: SK, KeyType: RANGE}
       GlobalSecondaryIndexes:
-        - IndexName: Queue   # GSI1PK = QUEUE#<status>, GSI1SK = <nearest deadline ISO>#<caseId>
+        - IndexName: Queue   # GSI1PK = QUEUE, GSI1SK = <nearest deadline>#<created>#<caseId>
           KeySchema:
             - {AttributeName: GSI1PK, KeyType: HASH}
             - {AttributeName: GSI1SK, KeyType: RANGE}
@@ -217,10 +225,10 @@ Resources:
         - Statement:
             # Presigned POST uploads are signed by this role: it needs PutObject and the KMS data key.
             - Effect: Allow
-              Action: [s3:PutObject]
+              Action: [s3:PutObject, s3:GetObject, s3:GetObjectVersion]   # upload + view own sealed images
               Resource: !Sub "${EvidenceBucket.Arn}/cases/*"
             - Effect: Allow
-              Action: [kms:GenerateDataKey, kms:Encrypt]
+              Action: [kms:GenerateDataKey, kms:Encrypt, kms:Decrypt]
               Resource: !GetAtt EvidenceKey.Arn
             - Effect: Allow
               Action: [states:StartExecution]
@@ -244,6 +252,9 @@ Resources:
       Environment:
         Variables:
           APP_URL: !Ref AppUrl
+          SCHEDULE_GROUP: !Ref DeadlineScheduleGroup
+          REMINDER_ARN: !GetAtt ReminderFunction.Arn
+          SCHEDULER_ROLE_ARN: !GetAtt SchedulerRole.Arn
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
         - S3ReadPolicy: {BucketName: !Ref EvidenceBucket}
@@ -252,6 +263,14 @@ Resources:
             - Effect: Allow
               Action: [states:SendTaskSuccess, states:SendTaskFailure]
               Resource: "*"
+            - &SchedulerAccess
+              Effect: Allow
+              Action: [scheduler:CreateSchedule, scheduler:UpdateSchedule, scheduler:DeleteSchedule, scheduler:GetSchedule]
+              Resource: !Sub arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/${DeadlineScheduleGroup}/*
+            - &PassSchedulerRole
+              Effect: Allow
+              Action: iam:PassRole
+              Resource: !GetAtt SchedulerRole.Arn
       Events:
         Create:  {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: /cases}}
         Queue:   {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: GET,  Path: /queue}}
@@ -266,6 +285,8 @@ Resources:
       CodeUri: functions/rules/
       Handler: app.handler
       Description: Deterministic rule engine. No AI, no network.
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
 
   StoreTaskTokenFunction:
     Type: AWS::Serverless::Function
@@ -273,7 +294,16 @@ Resources:
       CodeUri: functions/pipeline/
       Handler: app.store_task_token
       Policies:
-        - DynamoDBWritePolicy: {TableName: !Ref CasesTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
+
+  EscalateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/pipeline/
+      Handler: app.escalate
+      Description: Records a timed-out pause or failed step on the case for the caseworker queue.
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
 
   SealEvidenceFunction:
     Type: AWS::Serverless::Function
@@ -314,7 +344,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: functions/pipeline/
-      Handler: app.extract
+      Handler: extract.handler
       Timeout: 120
       Environment:
         Variables: {EXTRACT_MODEL_ID: !Ref ExtractModelId, FALLBACK_MODEL_ID: !Ref FallbackModelId}
@@ -330,27 +360,40 @@ Resources:
                 - arn:aws:bedrock:*::foundation-model/anthropic.*
                 - arn:aws:bedrock:*::foundation-model/amazon.nova-lite*
 
-  TranscribeFunction:
+  # Transcribe reads the voice note and writes its JSON with the caller's permissions, into the
+  # case's own prefix in the evidence bucket under the same KMS key.
+  TranscribeStartFunction:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: functions/pipeline/
-      Handler: app.transcribe
-      Timeout: 300
-      Policies:
-        - S3CrudPolicy: {BucketName: !Ref EvidenceBucket}
-        - KMSEncryptPolicy: {KeyId: !Ref EvidenceKey}
-        - KMSDecryptPolicy: {KeyId: !Ref EvidenceKey}
+      Handler: transcribe.start
+      Environment:
+        Variables: {EVIDENCE_KEY_ARN: !GetAtt EvidenceKey.Arn}
+      Policies: &TranscribePolicies
         - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
         - Statement:
             - Effect: Allow
-              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
+              Action: [s3:GetObject, s3:GetObjectVersion, s3:PutObject]
+              Resource: !Sub "${EvidenceBucket.Arn}/cases/*"
+            - Effect: Allow
+              Action: [kms:Decrypt, kms:Encrypt, kms:GenerateDataKey]
+              Resource: !GetAtt EvidenceKey.Arn
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob, transcribe:DeleteTranscriptionJob]
               Resource: "*"
+
+  TranscribeCheckFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/pipeline/
+      Handler: transcribe.check
+      Policies: *TranscribePolicies
 
   DraftFunction:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: functions/pipeline/
-      Handler: app.draft
+      Handler: draft.handler
       Timeout: 120
       Environment:
         Variables: {DRAFT_MODEL_ID: !Ref DraftModelId}
@@ -367,15 +410,15 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: functions/pipeline/
-      Handler: app.verify_draft
+      Handler: draft.verify_handler
       Policies:
-        - DynamoDBReadPolicy: {TableName: !Ref CasesTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
 
   ScheduleDeadlinesFunction:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: functions/pipeline/
-      Handler: app.schedule_deadlines
+      Handler: schedule.handler
       Environment:
         Variables:
           SCHEDULE_GROUP: !Ref DeadlineScheduleGroup
@@ -384,12 +427,8 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
         - Statement:
-            - Effect: Allow
-              Action: [scheduler:CreateSchedule, scheduler:DeleteSchedule, scheduler:GetSchedule]
-              Resource: !Sub arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/${DeadlineScheduleGroup}/*
-            - Effect: Allow
-              Action: iam:PassRole
-              Resource: !GetAtt SchedulerRole.Arn
+            - *SchedulerAccess
+            - *PassSchedulerRole
 
   # ---------------------------------------------------------------- reminders
   DeadlineScheduleGroup:
@@ -402,6 +441,10 @@ Resources:
     Properties:
       CodeUri: functions/reminder/
       Handler: app.handler
+      Environment:
+        Variables:
+          REMINDER_EMAIL: !Ref ReminderEmail
+          SES_FROM: !Ref SesFrom
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
         - Statement:
@@ -438,7 +481,9 @@ Resources:
       DefinitionSubstitutions:
         HashEvidenceArn: !GetAtt HashEvidenceFunction.Arn
         ExtractArn: !GetAtt ExtractFunction.Arn
-        TranscribeArn: !GetAtt TranscribeFunction.Arn
+        TranscribeStartArn: !GetAtt TranscribeStartFunction.Arn
+        TranscribeCheckArn: !GetAtt TranscribeCheckFunction.Arn
+        EscalateArn: !GetAtt EscalateFunction.Arn
         StoreTaskTokenArn: !GetAtt StoreTaskTokenFunction.Arn
         RuleEngineArn: !GetAtt RuleEngineFunction.Arn
         DraftArn: !GetAtt DraftFunction.Arn
@@ -447,7 +492,9 @@ Resources:
       Policies:
         - LambdaInvokePolicy: {FunctionName: !Ref HashEvidenceFunction}
         - LambdaInvokePolicy: {FunctionName: !Ref ExtractFunction}
-        - LambdaInvokePolicy: {FunctionName: !Ref TranscribeFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref TranscribeStartFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref TranscribeCheckFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref EscalateFunction}
         - LambdaInvokePolicy: {FunctionName: !Ref StoreTaskTokenFunction}
         - LambdaInvokePolicy: {FunctionName: !Ref RuleEngineFunction}
         - LambdaInvokePolicy: {FunctionName: !Ref DraftFunction}

@@ -1,39 +1,35 @@
-"""Pipeline step Lambdas. One module, one handler per step (separate functions in SAM).
+"""Pipeline pause and escalation handlers.
 
-STATUS: steps marked STUB return placeholders until built (extract/transcribe/draft/verify/
-schedule). store_task_token is real. Hashing and sealing live in seal.py.
+Other steps: seal.py (hash + lock), extract.py, transcribe.py, draft.py (draft + verify),
+schedule.py (deadline reminders).
 """
-import os
-import time
-
-import boto3
-
-TABLE = os.environ.get("TABLE_NAME", "")
-_ddb = boto3.resource("dynamodb") if TABLE else None
+PAUSES = {
+    # pause name: (status while paused, status expected before)
+    "rider_confirmation": ("waiting_for_rider_confirmation", "processing"),
+    "caseworker_approval": ("waiting_for_caseworker_review", "waiting_for_rider_confirmation"),
+}
 
 
 def store_task_token(event, _context):
-    """Persist a waitForTaskToken token on the case so the API can resume the run."""
+    """Persist a waitForTaskToken token on the case so the API can resume the run, and move
+    the case into the matching waiting status. The token itself never enters the event log."""
+    from hakku_store.store import Store, iso, utcnow
     case_id, pause, token = event["case_id"], event["pause"], event["task_token"]
-    if pause not in ("rider_confirmation", "caseworker_approval"):
+    if pause not in PAUSES:
         raise ValueError(f"unknown pause {pause}")
-    _ddb.Table(TABLE).update_item(
-        Key={"PK": f"CASE#{case_id}", "SK": "META"},
-        UpdateExpression="SET #t = :t, #p = :p, pausedAt = :now",
-        ExpressionAttributeNames={"#t": "taskToken", "#p": "pausedFor"},
-        ExpressionAttributeValues={":t": token, ":p": pause, ":now": int(time.time())},
-    )
+    status, expected = PAUSES[pause]
+    Store().record(case_id, actor="system:pipeline", action=f"paused_for_{pause}", expect_status=expected,
+                   set_meta={"status": status, "taskToken": token, "pausedFor": pause, "pausedAt": iso(utcnow())})
     return {"stored": True}
 
 
-def _stub(step):
-    def handler(event, _context):
-        return {**event, "stub_steps": [*event.get("stub_steps", []), step]}
-    return handler
-
-
-extract = _stub("extract")                  # STUB: Bedrock vision -> schema JSON with evidence IDs
-transcribe = _stub("transcribe")            # STUB: Transcribe batch te-IN / hi-IN
-draft = _stub("draft")                      # STUB: Bedrock drafting
-verify_draft = _stub("verify_draft")        # STUB: reject drafts whose facts differ from confirmed facts
-schedule_deadlines = _stub("schedule_deadlines")  # STUB: EventBridge Scheduler one-time schedules
+def escalate(event, _context):
+    """A pause timed out or a step failed. Record it on the case so it surfaces in the caseworker's
+    queue; clear any stale task token. The case status is left as it was: nothing is auto-filed."""
+    from hakku_store.store import Store, iso, utcnow
+    err = event.get("error") or {}
+    data = {"error": str(err.get("Error", "unknown"))[:100], "cause": str(err.get("Cause", ""))[:300]}
+    Store().record(event["case_id"], actor="system:pipeline", action="escalated_to_caseworker", data=data,
+                   set_meta={"taskToken": "", "escalated": True, "escalatedAt": iso(utcnow()),
+                             "escalationReason": data["error"]})
+    return {"case_id": event["case_id"], "escalated": True}

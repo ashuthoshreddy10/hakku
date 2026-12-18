@@ -1,82 +1,121 @@
 {
-  "Comment": "Hakku case pipeline: hash -> extract -> transcribe -> RIDER CONFIRMS -> rules -> draft -> verify -> CASEWORKER APPROVES -> schedule deadlines. Never files anything.",
+  "Comment": "Hakku case pipeline: seal -> read evidence + transcribe -> RIDER CONFIRMS -> rules -> draft -> verify -> CASEWORKER APPROVES -> schedule deadline reminders. Every step reads and writes the case by case_id; the state carries nothing else. Never files anything.",
   "StartAt": "HashEvidence",
   "States": {
     "HashEvidence": {
       "Type": "Task",
       "Resource": "${HashEvidenceArn}",
+      "Parameters": {"case_id.$": "$.case_id"},
+      "ResultPath": null,
       "Retry": [{"ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 2, "MaxAttempts": 2, "BackoffRate": 2}],
-      "Next": "ExtractAndTranscribe"
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EscalateToQueue"}],
+      "Next": "ReadEvidence"
     },
-    "ExtractAndTranscribe": {
+    "ReadEvidence": {
       "Type": "Parallel",
       "Branches": [
-        {"StartAt": "Extract", "States": {"Extract": {
-          "Type": "Task", "Resource": "${ExtractArn}",
-          "Retry": [{"ErrorEquals": ["ThrottlingException", "States.TaskFailed"], "IntervalSeconds": 3, "MaxAttempts": 3, "BackoffRate": 2}],
-          "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.extract_error", "Next": "ManualEntry"}],
-          "End": true},
-          "ManualEntry": {"Type": "Pass", "Result": {"manual_entry_required": true}, "ResultPath": "$.extraction", "End": true}}},
-        {"StartAt": "Transcribe", "States": {"Transcribe": {
-          "Type": "Task", "Resource": "${TranscribeArn}",
-          "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.transcribe_error", "Next": "TypedNarrative"}],
-          "End": true},
-          "TypedNarrative": {"Type": "Pass", "Result": {"typed_narrative_required": true}, "ResultPath": "$.transcript", "End": true}}}
+        {"StartAt": "Extract", "States": {
+          "Extract": {
+            "Type": "Task", "Resource": "${ExtractArn}",
+            "Parameters": {"case_id.$": "$.case_id"},
+            "ResultPath": null,
+            "Retry": [{"ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 3, "MaxAttempts": 2, "BackoffRate": 2}],
+            "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.extract_error", "Next": "ManualEntry"}],
+            "End": true},
+          "ManualEntry": {"Type": "Pass", "Comment": "No proposals: the rider types the facts on the confirmation screen.", "End": true}}},
+        {"StartAt": "TranscribeStart", "States": {
+          "TranscribeStart": {
+            "Type": "Task", "Resource": "${TranscribeStartArn}",
+            "Parameters": {"case_id.$": "$.case_id"},
+            "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.transcribe_error", "Next": "TypedNarrative"}],
+            "Next": "HasVoiceNote"},
+          "HasVoiceNote": {
+            "Type": "Choice",
+            "Choices": [{"Variable": "$.status", "StringEquals": "NONE", "Next": "NoVoiceNote"}],
+            "Default": "WaitForTranscript"},
+          "WaitForTranscript": {"Type": "Wait", "Seconds": 15, "Next": "TranscribeCheck"},
+          "TranscribeCheck": {
+            "Type": "Task", "Resource": "${TranscribeCheckArn}",
+            "Retry": [{"ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 5, "MaxAttempts": 2, "BackoffRate": 2}],
+            "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.transcribe_error", "Next": "TypedNarrative"}],
+            "Next": "TranscriptReady"},
+          "TranscriptReady": {
+            "Type": "Choice",
+            "Choices": [
+              {"Variable": "$.status", "StringEquals": "IN_PROGRESS", "Next": "WaitForTranscript"},
+              {"Variable": "$.status", "StringEquals": "COMPLETED", "Next": "Transcribed"}],
+            "Default": "TypedNarrative"},
+          "Transcribed": {"Type": "Succeed"},
+          "NoVoiceNote": {"Type": "Succeed"},
+          "TypedNarrative": {"Type": "Pass", "Comment": "No transcript: the rider's typed answers stand.", "End": true}}}
       ],
-      "ResultSelector": {"case_id.$": "$[0].case_id", "extraction.$": "$[0]", "transcript.$": "$[1]"},
+      "ResultSelector": {"case_id.$": "$[0].case_id"},
       "Next": "WaitForRiderConfirmation"
     },
     "WaitForRiderConfirmation": {
       "Type": "Task",
+      "Comment": "Resumed by POST /r/cases/{id}/confirm once the rider has confirmed or corrected every fact.",
       "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
       "Parameters": {
         "FunctionName": "${StoreTaskTokenArn}",
         "Payload": {"case_id.$": "$.case_id", "pause": "rider_confirmation", "task_token.$": "$$.Task.Token"}
       },
-      "TimeoutSeconds": 604800,
-      "Catch": [{"ErrorEquals": ["States.Timeout"], "Next": "EscalateToQueue"}],
-      "Comment": "Resumed by POST /r/cases/{id}/confirm with the rider-confirmed facts.",
+      "TimeoutSeconds": 259200,
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EscalateToQueue"}],
       "Next": "RunRules"
     },
     "RunRules": {
       "Type": "Task",
+      "Comment": "Deterministic rule engine over rider-confirmed facts only. No AI.",
       "Resource": "${RuleEngineArn}",
-      "Parameters": {"case_id.$": "$.case_id", "facts.$": "$.facts", "overrides.$": "$.overrides"},
+      "Parameters": {"case_id.$": "$.case_id"},
+      "ResultPath": null,
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EscalateToQueue"}],
       "Next": "Draft"
     },
     "Draft": {
       "Type": "Task",
+      "Comment": "English packet from a template; Bedrock only translates it.",
       "Resource": "${DraftArn}",
-      "Retry": [{"ErrorEquals": ["ThrottlingException", "States.TaskFailed"], "IntervalSeconds": 3, "MaxAttempts": 3, "BackoffRate": 2}],
+      "Parameters": {"case_id.$": "$.case_id"},
+      "ResultPath": null,
+      "Retry": [{"ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 3, "MaxAttempts": 2, "BackoffRate": 2}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EscalateToQueue"}],
       "Next": "VerifyDraft"
     },
     "VerifyDraft": {
       "Type": "Task",
+      "Comment": "Rejects a translation whose dates, times, numbers, provisions or placeholders differ from the English packet.",
       "Resource": "${VerifyDraftArn}",
-      "Comment": "Rejects any draft whose dates, names, platform or provisions differ from confirmed facts.",
+      "Parameters": {"case_id.$": "$.case_id"},
+      "ResultPath": null,
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EscalateToQueue"}],
       "Next": "WaitForCaseworkerApproval"
     },
     "WaitForCaseworkerApproval": {
       "Type": "Task",
+      "Comment": "Resumed by POST /cases/{id}/approve after the identity check and judgments. Result: Ready for filing, never Filed.",
       "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
       "Parameters": {
         "FunctionName": "${StoreTaskTokenArn}",
         "Payload": {"case_id.$": "$.case_id", "pause": "caseworker_approval", "task_token.$": "$$.Task.Token"}
       },
       "TimeoutSeconds": 604800,
-      "Catch": [{"ErrorEquals": ["States.Timeout"], "Next": "EscalateToQueue"}],
-      "Comment": "Resumed by POST /cases/{id}/approve after identity check and judgment. Result: Ready for filing (never Filed).",
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EscalateToQueue"}],
       "Next": "ScheduleDeadlines"
     },
     "ScheduleDeadlines": {
       "Type": "Task",
       "Resource": "${ScheduleDeadlinesArn}",
+      "Parameters": {"case_id.$": "$.case_id"},
+      "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "EscalateToQueue"}],
       "End": true
     },
     "EscalateToQueue": {
-      "Type": "Pass",
-      "Comment": "A timed-out pause escalates to the caseworker queue; nothing is auto-filed.",
-      "Result": {"escalated": true},
+      "Type": "Task",
+      "Comment": "A timeout or failure is recorded on the case and shown to the caseworker. Nothing is auto-filed.",
+      "Resource": "${EscalateArn}",
+      "Parameters": {"case_id.$": "$.case_id", "error.$": "$.error"},
       "End": true
     }
   }

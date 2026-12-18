@@ -5,7 +5,6 @@ import pytest
 
 from hakku_rules import status as S
 from hakku_rules import wording as W
-from hakku_rules.engine import Engine
 
 from conftest import c
 

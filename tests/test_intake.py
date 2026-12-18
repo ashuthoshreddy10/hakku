@@ -418,10 +418,9 @@ def test_unknown_route_404(aws):
     assert call(aws["rider"].handler, {"routeKey": "GET /nope"})[0] == 404
 
 
-def test_confirm_not_built_yet(aws):
+def test_confirm_before_pipeline_pause_is_409(aws):
     cid, tok = new_case(aws)
-    assert call(aws["rider"].handler, rider_event("POST /r/cases/{id}/confirm", cid, tok, {}))[0] == 501
-
+    assert call(aws["rider"].handler, rider_event("POST /r/cases/{id}/confirm", cid, tok, {}))[0] == 409
 
 
 
