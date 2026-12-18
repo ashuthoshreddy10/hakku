@@ -1,0 +1,12 @@
+# Telangana general holidays, 2027.
+# verified: false -> the official G.O. list has not been fetched yet.
+# Bhogi / Sankranti (mid-January) are NOT listed until the official list is read.
+# Missing holidays make deadlines EARLIER, never later.
+year: 2027
+verified: false
+source: "TODO: Telangana GAD general holidays G.O. for 2027"
+holidays:
+  - {date: 2027-01-26, name: Republic Day}
+  - {date: 2027-06-02, name: Telangana Formation Day}
+  - {date: 2027-08-15, name: Independence Day}
+  - {date: 2027-10-02, name: Gandhi Jayanti}

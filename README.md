@@ -1,1 +1,122 @@
-# hakku
+# Hakku (హక్కు, "right")
+
+> Your work was blocked. Your evidence shouldn't be scattered.
+
+Hakku helps a union caseworker turn a blocked Hyderabad delivery or ride-hailing rider's
+screenshots and voice note into a dated, rule-checked complaint packet, with the
+deadlines that already run from the block kept in view.
+
+**AI extracts. The rider verifies. Code checks the mechanical rules. A caseworker judges the rest and approves.**
+
+Built for WeMakeDevs Winter Hacks 2026 (AWS). All work in this repository was done after
+2026-12-17 08:00 IST.
+
+> Not legal advice. Hakku never says a block is illegal. It reports what was or was not
+> found in the material the rider provided, and a caseworker approves every packet.
+> Filing happens outside Hakku, through the platform's official channel.
+
+## Status
+
+| Part | State |
+|---|---|
+| Rule engine (gates, checks, judgment routing, deadlines) | **Built, tested** (`layers/hakku_core/hakku_rules`) |
+| Working-day calendar | **Built, tested**; bundled 2026/2027 holiday lists are partial and marked unverified |
+| Case status machine (never "Filed" without acknowledgement) | **Built, tested** |
+| SAM stack (DynamoDB, S3 Object Lock + KMS, Cognito, HTTP API, Step Functions, Scheduler) | Written; passes `cfn-lint` and `sam validate --lint`; `sam build` succeeds; **not yet deployed** |
+| Step Functions pipeline with two human pauses | Definition written; extraction, transcription, drafting, verifier and scheduling steps are **stubs** |
+| Rider / caseworker APIs, frontend | Scaffold only (routes return 501) |
+
+## Legal basis and what is verified
+
+| Source | Read directly? |
+|---|---|
+| Telangana Act 21 of 2026 ([PRS copy](https://prsindia.org/files/bills_acts/acts_states/telangana/2026/Act21of2026TG.pdf)) | Yes |
+| Commencement (G.O.Ms.No.7, reported 2026-06-02) | No |
+| Rules, G.O.Ms.No.18 (2026-11-14) | **No.** Every Rule-level value is flagged `verify: true` |
+| Telangana general holidays 2026 / 2027 | **No.** Only national holidays and Formation Day are listed |
+
+The rule pack refuses to load if any item citing the Rules has `verify: false` while
+`sources.rules.read_directly` is false. Missing holidays make deadlines earlier, never later.
+
+## Rule engine
+
+`layers/hakku_core/hakku_rules/data/rulepacks/tg-act21-2026.yaml` holds every value and
+citation; `engine.py` holds the logic. The engine:
+
+- reads **only rider-confirmed facts** and lists any unconfirmed ones it ignored;
+- runs applicability gates first (Telangana, Board registration, platform size, IDRC confirmed);
+  a non-Telangana case stops with "Telangana rule pack does not apply";
+- runs mechanical checks with results `found`, `not_found_in_material`, `not_applicable`,
+  `ask_rider` (earlier notice mentioned but not uploaded) or `waiting_for_confirmed_fact`;
+- routes judgment items (reason specificity, due enquiry, claimed exceptions, partial
+  restrictions, human approval of automated blocks) to the caseworker, never deciding them;
+- treats a platform's exception ("fraud", "threat") as **claimed**, never established;
+- computes deadlines from the earlier of the notice and block dates (the safer anchor),
+  rolls calendar-day deadlines off non-working days while showing the original date,
+  and flags any deadline whose holiday calendar is unverified or missing.
+
+Every output item carries its citation, `verify` flag and rule-pack version.
+
+### Tests
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+```bash
+python -m pytest -q
+```
+
+Until G.O.Ms.No.18 is read, tests check **mechanics only**: deadline amounts come from a
+fixture rule pack with deliberately non-legal values, and holidays from fixture calendars.
+A banned-words test scans all wording, the rule pack and engine output for "illegal",
+"violation" and similar.
+
+## Architecture (ap-south-1)
+
+| Layer | Service |
+|---|---|
+| Web (rider intake, caseworker review, replay) | Amplify Hosting (React), Cognito `caseworker` group |
+| API | API Gateway HTTP API + Lambda (Python 3.13, SAM); route throttling |
+| Pipeline | Step Functions Standard with two `waitForTaskToken` pauses (rider confirms, caseworker approves) |
+| Evidence | S3 versioning + Object Lock + SSE-KMS; SHA-256 per file. A hash proves integrity since upload, not authenticity |
+| Reading screenshots | Bedrock (India `in.` inference profile), Nova Lite fallback |
+| Voice | Transcribe batch te-IN / hi-IN (Urdu has no locale: via hi-IN, flagged low confidence) |
+| Rule engine | Lambda + YAML rule pack (this repo) |
+| Reminders | EventBridge Scheduler one-time schedules -> Lambda -> SES (verified addresses only) |
+| Data | DynamoDB single table (`CASE#id` / `META`, `EVIDENCE#n`, `FACT#name`, `CHECK#rule`, `DEADLINE#name`, `EVENT#ts`) |
+
+Storage and compute run in ap-south-1; Bedrock uses the India geographic inference
+profile, so data and inference stay within India.
+
+### Deploy
+
+```bash
+sam build
+```
+
+```bash
+sam deploy
+```
+
+Before deploying: confirm the Bedrock inference-profile IDs in the console (template
+parameters `ExtractModelId`, `DraftModelId`, `FallbackModelId`). The evidence bucket uses
+Object Lock in **compliance mode** for the demo: locked objects cannot be deleted by
+anyone until retention ends, so the bucket is retained on stack deletion.
+
+API note: rider routes live under `/r/cases/{id}/...` (capability link, no login);
+caseworker routes are `/cases`, `/queue`, `/cases/{id}`, `/cases/{id}/approve`,
+`/cases/{id}/filed` (Cognito JWT).
+
+## Limits (stated, not hidden)
+
+- The Rules text and official holiday lists have not been read; affected values are flagged.
+- The Welfare Board, GRO and Appellate Authority were not visibly operational as of Dec 2026;
+  those routes are shown as information only.
+- Hakku cannot see the platform's side of a case.
+- All demo cases are synthetic and labelled "SYNTHETIC CASE: dramatised".
+
+## AI tools used
+
+- Claude Code (Anthropic): repository scaffold, rule engine, tests, SAM template.
+- _(add every other AI tool used before submission)_

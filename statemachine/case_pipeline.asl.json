@@ -1,0 +1,83 @@
+{
+  "Comment": "Hakku case pipeline: hash -> extract -> transcribe -> RIDER CONFIRMS -> rules -> draft -> verify -> CASEWORKER APPROVES -> schedule deadlines. Never files anything.",
+  "StartAt": "HashEvidence",
+  "States": {
+    "HashEvidence": {
+      "Type": "Task",
+      "Resource": "${HashEvidenceArn}",
+      "Retry": [{"ErrorEquals": ["States.TaskFailed"], "IntervalSeconds": 2, "MaxAttempts": 2, "BackoffRate": 2}],
+      "Next": "ExtractAndTranscribe"
+    },
+    "ExtractAndTranscribe": {
+      "Type": "Parallel",
+      "Branches": [
+        {"StartAt": "Extract", "States": {"Extract": {
+          "Type": "Task", "Resource": "${ExtractArn}",
+          "Retry": [{"ErrorEquals": ["ThrottlingException", "States.TaskFailed"], "IntervalSeconds": 3, "MaxAttempts": 3, "BackoffRate": 2}],
+          "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.extract_error", "Next": "ManualEntry"}],
+          "End": true},
+          "ManualEntry": {"Type": "Pass", "Result": {"manual_entry_required": true}, "ResultPath": "$.extraction", "End": true}}},
+        {"StartAt": "Transcribe", "States": {"Transcribe": {
+          "Type": "Task", "Resource": "${TranscribeArn}",
+          "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.transcribe_error", "Next": "TypedNarrative"}],
+          "End": true},
+          "TypedNarrative": {"Type": "Pass", "Result": {"typed_narrative_required": true}, "ResultPath": "$.transcript", "End": true}}}
+      ],
+      "ResultSelector": {"case_id.$": "$[0].case_id", "extraction.$": "$[0]", "transcript.$": "$[1]"},
+      "Next": "WaitForRiderConfirmation"
+    },
+    "WaitForRiderConfirmation": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${StoreTaskTokenArn}",
+        "Payload": {"case_id.$": "$.case_id", "pause": "rider_confirmation", "task_token.$": "$$.Task.Token"}
+      },
+      "TimeoutSeconds": 604800,
+      "Catch": [{"ErrorEquals": ["States.Timeout"], "Next": "EscalateToQueue"}],
+      "Comment": "Resumed by POST /r/cases/{id}/confirm with the rider-confirmed facts.",
+      "Next": "RunRules"
+    },
+    "RunRules": {
+      "Type": "Task",
+      "Resource": "${RuleEngineArn}",
+      "Parameters": {"case_id.$": "$.case_id", "facts.$": "$.facts", "overrides.$": "$.overrides"},
+      "Next": "Draft"
+    },
+    "Draft": {
+      "Type": "Task",
+      "Resource": "${DraftArn}",
+      "Retry": [{"ErrorEquals": ["ThrottlingException", "States.TaskFailed"], "IntervalSeconds": 3, "MaxAttempts": 3, "BackoffRate": 2}],
+      "Next": "VerifyDraft"
+    },
+    "VerifyDraft": {
+      "Type": "Task",
+      "Resource": "${VerifyDraftArn}",
+      "Comment": "Rejects any draft whose dates, names, platform or provisions differ from confirmed facts.",
+      "Next": "WaitForCaseworkerApproval"
+    },
+    "WaitForCaseworkerApproval": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${StoreTaskTokenArn}",
+        "Payload": {"case_id.$": "$.case_id", "pause": "caseworker_approval", "task_token.$": "$$.Task.Token"}
+      },
+      "TimeoutSeconds": 604800,
+      "Catch": [{"ErrorEquals": ["States.Timeout"], "Next": "EscalateToQueue"}],
+      "Comment": "Resumed by POST /cases/{id}/approve after identity check and judgment. Result: Ready for filing (never Filed).",
+      "Next": "ScheduleDeadlines"
+    },
+    "ScheduleDeadlines": {
+      "Type": "Task",
+      "Resource": "${ScheduleDeadlinesArn}",
+      "End": true
+    },
+    "EscalateToQueue": {
+      "Type": "Pass",
+      "Comment": "A timed-out pause escalates to the caseworker queue; nothing is auto-filed.",
+      "Result": {"escalated": true},
+      "End": true
+    }
+  }
+}

@@ -1,0 +1,195 @@
+# Hakku rule pack: Telangana gig-worker termination procedure.
+#
+# Every value that comes from the Rules (G.O.Ms.No.18) is flagged `verify: true`
+# because the G.O. text has NOT been read directly yet; those values come from
+# secondary summaries. Act-level provisions were read from the PRS Gazette copy.
+# Interpretation choices made by Hakku (anchors, counting conventions) carry their
+# own `verify_note` even where the provision itself is verified.
+#
+# A change to a value here must come with a test change and a version bump.
+
+id: tg-act21-2026
+version: 0.1.0
+jurisdiction: TG
+title: >-
+  Telangana Platform Based Gig Workers (Registration, Social Security and Welfare)
+  Act, 2026 (Act 21 of 2026) and Rules (G.O.Ms.No.18)
+
+sources:
+  act:
+    citation: Act 21 of 2026
+    url: https://prsindia.org/files/bills_acts/acts_states/telangana/2026/Act21of2026TG.pdf
+    read_directly: true
+  commencement:
+    citation: G.O.Ms.No.7 (commencement reported as 2026-06-02 by TeamLease RegTech)
+    read_directly: false
+  rules:
+    citation: G.O.Ms.No.18 dated 2026-11-14
+    read_directly: false
+
+disclaimer: >-
+  Hakku checks procedural facts in the material the rider provided against named
+  provisions. It does not decide whether a block was justified and is not legal advice.
+  A union caseworker reviews and approves every packet.
+
+# ---------------------------------------------------------------------------
+# Applicability gates: shown before any check.
+# ---------------------------------------------------------------------------
+gates:
+  - id: jurisdiction
+    label: Platform work in Telangana
+    citation: Act 21 of 2026 (extent and application)
+    verify: false
+    stop_on_fail: true
+  - id: board_registration
+    label: Rider registered with the Telangana Gig Workers Welfare Board
+    citation: Act 21 of 2026 (application to registered gig workers)
+    verify: false
+    verify_note: Board not visibly constituted as of mid-Dec 2026; registration may be impossible in practice.
+  - id: platform_size
+    label: Platform has 100 or more registered workers (IDRC duty)
+    citation: s.24
+    verify: false
+    params: {min_workers: 100}
+  - id: idrc_confirmed
+    label: Internal Dispute Resolution Committee confirmed for this platform
+    citation: s.24
+    verify: false
+    verify_note: No platform IDRC in Telangana has been confirmed. Default is "not confirmed".
+
+# ---------------------------------------------------------------------------
+# Mechanical checks: dates, intervals, presence, language match. No judgment.
+# ---------------------------------------------------------------------------
+checks:
+  - id: written_notice
+    label: Written notice of the block
+    citation: s.14
+    verify: false
+
+  - id: earlier_notice
+    label: Earlier notice the rider mentioned
+    citation: s.14
+    verify: false
+
+  - id: seven_day_notice
+    label: At least 7 days between written notice and the block taking effect
+    citation: s.14
+    verify: false
+    params: {min_days: 7}
+    verify_note: >-
+      Counted as the calendar-date difference in IST (notice Dec 24, effect Dec 31 = 7 days).
+      A "clear days" reading would need 8. Confirm against the G.O. text.
+
+  - id: reasons_within_24h
+    label: Written reasons within 24 hours of an immediate block
+    citation: Rule 8 (G.O.Ms.No.18)
+    verify: true
+    params: {hours: 24}
+
+  - id: final_written_decision
+    label: Written final decision after enquiry
+    citation: Rule 8 (G.O.Ms.No.18)
+    verify: true
+    verify_note: The Rules may set when this decision is due; it may not be due yet.
+
+  - id: notice_language
+    label: Notice in a language the rider says they understand
+    citation: s.12; Rule 8 (G.O.Ms.No.18)
+    verify: true
+    caseworker_override: true
+
+# ---------------------------------------------------------------------------
+# Judgment items: never decided by code or AI. Always routed to the caseworker.
+# ---------------------------------------------------------------------------
+judgment_items:
+  - id: reason_specific
+    label: Is the stated reason specific enough for the rider to respond to?
+    citation: s.14 ("valid reason/s in writing")
+    verify: false
+    when: reason_present
+  - id: due_enquiry
+    label: Was there a due enquiry and a chance for the rider to respond?
+    citation: s.14 (due enquiry, natural justice)
+    verify: false
+    when: always
+  - id: claimed_exception
+    label: Does the exception the platform claims apply on these facts?
+    citation: s.14 (threat to end consumer); Rule 8 (fraud, if the Rules provide it)
+    verify: true
+    when: exception_claimed
+  - id: partial_restriction
+    label: Is this partial restriction a termination, or a substitute penalty under Rule 8(5)?
+    citation: Act definition of termination; Rule 8(5) (G.O.Ms.No.18)
+    verify: true
+    when: partial_or_unsure_action
+  - id: human_approval
+    label: Did a human approve the automated block? (Not checkable from rider material.)
+    citation: Rule 8 (G.O.Ms.No.18); s.12 information request
+    verify: true
+    when: always
+    offer: s12_information_request
+
+# ---------------------------------------------------------------------------
+# Deadlines. Anchors:
+#   intimation  = earliest confirmed of notice date / effective date (safe default)
+#   filed       = date the caseworker recorded the IDRC filing acknowledgement
+# ---------------------------------------------------------------------------
+deadlines:
+  - id: idrc_filing
+    label: File complaint with the platform's IDRC
+    amount: 7
+    unit: working_days
+    anchor: intimation
+    citation: Rule 21 (G.O.Ms.No.18)
+    verify: true
+    verify_note: >-
+      Anchor taken as the earlier of notice and block dates, which gives the earlier
+      (safer) deadline. Weekly-off days per calendar config.
+  - id: immediate_dispute_window
+    label: Dispute window for an immediate block
+    amount: 30
+    unit: calendar_days
+    anchor: intimation
+    applies_when: immediate
+    citation: Rule 8(3)(c) (G.O.Ms.No.18)
+    verify: true
+    shown_beside: idrc_filing
+  - id: idrc_acknowledgement
+    label: IDRC acknowledges the complaint
+    amount: 3
+    unit: working_days
+    anchor: filed
+    citation: Rule 21 (G.O.Ms.No.18)
+    verify: true
+  - id: idrc_action_report
+    label: IDRC action report
+    amount: 14
+    unit: calendar_days
+    anchor: filed
+    citation: Rule 21 (G.O.Ms.No.18)
+    verify: true
+  - id: idrc_decision
+    label: IDRC decision
+    amount: 30
+    unit: calendar_days
+    anchor: filed
+    citation: s.24
+    verify: true
+    verify_note: s.24 sets 30 days; whether it runs from filing or acknowledgement is unconfirmed.
+
+# Calendar-day deadlines that land on a non-working day roll forward to the next
+# working day. The original date is always shown as the safer target.
+roll_forward_non_working: true
+
+# ---------------------------------------------------------------------------
+# Routes shown as information only. NOT a sequence, NOT computed.
+# ---------------------------------------------------------------------------
+info_routes:
+  - id: gro
+    label: Grievance Redressal Officer
+    citation: s.22
+    note: Covers entitlements, social security payments and Board benefits; termination not named. GRO not notified as of Dec 2026.
+  - id: appellate_authority
+    label: Appellate Authority
+    citation: s.23
+    note: Appeal within 90 days of a GRO order. Not notified as of Dec 2026.

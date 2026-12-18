@@ -1,0 +1,6 @@
+# FIXTURE calendar for mechanics tests. Not real holiday data.
+year: 2027
+verified: true
+holidays:
+  - {date: 2027-01-14, name: Fixture holiday B}
+  - {date: 2027-01-15, name: Fixture holiday C}

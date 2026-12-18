@@ -1,0 +1,425 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  Hakku: rule-checked case files for blocked Telangana gig workers.
+  Storage and compute in ap-south-1; Bedrock via the India geographic inference profile.
+
+Parameters:
+  Stage:
+    Type: String
+    Default: demo
+    AllowedValues: [demo, pilot]
+  ObjectLockMode:
+    Type: String
+    Default: COMPLIANCE
+    AllowedValues: [COMPLIANCE, GOVERNANCE]
+    Description: COMPLIANCE (1 day) for synthetic demo data; GOVERNANCE for real cases so deletion requests can be honoured.
+  ObjectLockDays:
+    Type: Number
+    Default: 1
+  EvidenceExpiryDays:
+    Type: Number
+    Default: 7
+    Description: Synthetic data expires after this many days.
+  ExtractModelId:
+    Type: String
+    Default: in.anthropic.claude-haiku-4-5-20251001-v1:0
+    Description: India cross-Region inference profile for extraction. Confirm the exact ID in the Bedrock console.
+  FallbackModelId:
+    Type: String
+    Default: in.amazon.nova-lite-v1:0
+  DraftModelId:
+    Type: String
+    Default: in.anthropic.claude-haiku-4-5-20251001-v1:0
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Amplify app origin. Tighten to the real domain after first deploy.
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+    Timeout: 30
+    MemorySize: 512
+    Tracing: Active
+    Layers: [!Ref CoreLayer]
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref CasesTable
+        BUCKET_NAME: !Ref EvidenceBucket
+        STAGE: !Ref Stage
+
+Resources:
+  # ---------------------------------------------------------------- shared code
+  CoreLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: !Sub hakku-core-${Stage}
+      ContentUri: layers/hakku_core/
+      CompatibleRuntimes: [python3.13]
+      CompatibleArchitectures: [arm64]
+    Metadata:
+      BuildMethod: python3.13
+      BuildArchitecture: arm64
+
+  # ---------------------------------------------------------------- data
+  CasesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: PK, AttributeType: S}
+        - {AttributeName: SK, AttributeType: S}
+        - {AttributeName: GSI1PK, AttributeType: S}
+        - {AttributeName: GSI1SK, AttributeType: S}
+      KeySchema:
+        - {AttributeName: PK, KeyType: HASH}
+        - {AttributeName: SK, KeyType: RANGE}
+      GlobalSecondaryIndexes:
+        - IndexName: Queue   # GSI1PK = QUEUE#<status>, GSI1SK = <nearest deadline ISO>#<caseId>
+          KeySchema:
+            - {AttributeName: GSI1PK, KeyType: HASH}
+            - {AttributeName: GSI1SK, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+      TimeToLiveSpecification: {AttributeName: expiresAt, Enabled: true}
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+      SSESpecification: {SSEEnabled: true}
+
+  EvidenceKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Hakku evidence encryption
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AccountAdmin
+            Effect: Allow
+            Principal: {AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"}
+            Action: "kms:*"
+            Resource: "*"
+
+  EvidenceBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain          # Object Lock: objects cannot be removed before retention ends
+    UpdateReplacePolicy: Retain
+    Properties:
+      ObjectLockEnabled: true
+      ObjectLockConfiguration:
+        ObjectLockEnabled: Enabled
+        Rule:
+          DefaultRetention:
+            Mode: !Ref ObjectLockMode
+            Days: !Ref ObjectLockDays
+      VersioningConfiguration: {Status: Enabled}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: aws:kms
+              KMSMasterKeyID: !GetAtt EvidenceKey.Arn
+            BucketKeyEnabled: true
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireSyntheticEvidence
+            Status: Enabled
+            ExpirationInDays: !Ref EvidenceExpiryDays
+            NoncurrentVersionExpiration: {NoncurrentDays: 1}
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [PUT]
+            AllowedOrigins: [!Ref AllowedOrigin]
+            AllowedHeaders: ["*"]
+            MaxAge: 3000
+
+  EvidenceBucketTlsOnly:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref EvidenceBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt EvidenceBucket.Arn, !Sub "${EvidenceBucket.Arn}/*"]
+            Condition: {Bool: {"aws:SecureTransport": "false"}}
+
+  # ---------------------------------------------------------------- caseworker auth
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub hakku-caseworkers-${Stage}
+      AdminCreateUserConfig: {AllowAdminCreateUserOnly: true}
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy: {MinimumLength: 12, RequireNumbers: true, RequireSymbols: false, RequireUppercase: true, RequireLowercase: true}
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+
+  CaseworkerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref UserPool
+      GroupName: caseworker
+
+  # ---------------------------------------------------------------- API
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref Stage
+      DefaultRouteSettings: {ThrottlingBurstLimit: 20, ThrottlingRateLimit: 10}
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [authorization, content-type, x-hakku-link]
+      Auth:
+        DefaultAuthorizer: CaseworkerJwt
+        Authorizers:
+          CaseworkerJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+              audience: [!Ref UserPoolClient]
+
+  RiderApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/rider_api/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
+        - S3WritePolicy: {BucketName: !Ref EvidenceBucket}
+        - KMSEncryptPolicy: {KeyId: !Ref EvidenceKey}
+        - Statement:
+            - Effect: Allow
+              Action: [states:StartExecution]
+              Resource: !Ref CasePipeline
+            - Effect: Allow
+              Action: [states:SendTaskSuccess, states:SendTaskFailure]
+              Resource: "*"
+      Events:
+        Get:     {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: GET,  Path: "/r/cases/{id}",         Auth: {Authorizer: NONE}}}
+        Consent: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/r/cases/{id}/consent", Auth: {Authorizer: NONE}}}
+        Upload:  {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/r/cases/{id}/evidence", Auth: {Authorizer: NONE}}}
+        Submit:  {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/r/cases/{id}/submit",  Auth: {Authorizer: NONE}}}
+        Confirm: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/r/cases/{id}/confirm", Auth: {Authorizer: NONE}}}
+
+  CaseworkerApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/caseworker_api/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
+        - S3ReadPolicy: {BucketName: !Ref EvidenceBucket}
+        - KMSDecryptPolicy: {KeyId: !Ref EvidenceKey}
+        - Statement:
+            - Effect: Allow
+              Action: [states:SendTaskSuccess, states:SendTaskFailure]
+              Resource: "*"
+      Events:
+        Create:  {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: /cases}}
+        Queue:   {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: GET,  Path: /queue}}
+        Get:     {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: GET,  Path: "/cases/{id}"}}
+        Approve: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/cases/{id}/approve"}}
+        Filed:   {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Method: POST, Path: "/cases/{id}/filed"}}
+
+  # ---------------------------------------------------------------- pipeline steps
+  RuleEngineFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/rules/
+      Handler: app.handler
+      Description: Deterministic rule engine. No AI, no network.
+
+  StoreTaskTokenFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/pipeline/
+      Handler: app.store_task_token
+      Policies:
+        - DynamoDBWritePolicy: {TableName: !Ref CasesTable}
+
+  HashEvidenceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/pipeline/
+      Handler: app.hash_evidence
+      Policies:
+        - S3ReadPolicy: {BucketName: !Ref EvidenceBucket}
+        - KMSDecryptPolicy: {KeyId: !Ref EvidenceKey}
+        - DynamoDBWritePolicy: {TableName: !Ref CasesTable}
+
+  ExtractFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/pipeline/
+      Handler: app.extract
+      Timeout: 120
+      Environment:
+        Variables: {EXTRACT_MODEL_ID: !Ref ExtractModelId, FALLBACK_MODEL_ID: !Ref FallbackModelId}
+      Policies:
+        - S3ReadPolicy: {BucketName: !Ref EvidenceBucket}
+        - KMSDecryptPolicy: {KeyId: !Ref EvidenceKey}
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel]
+              Resource:
+                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/in.*
+                - arn:aws:bedrock:*::foundation-model/anthropic.*
+                - arn:aws:bedrock:*::foundation-model/amazon.nova-lite*
+
+  TranscribeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/pipeline/
+      Handler: app.transcribe
+      Timeout: 300
+      Policies:
+        - S3CrudPolicy: {BucketName: !Ref EvidenceBucket}
+        - KMSEncryptPolicy: {KeyId: !Ref EvidenceKey}
+        - KMSDecryptPolicy: {KeyId: !Ref EvidenceKey}
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
+        - Statement:
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
+              Resource: "*"
+
+  DraftFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/pipeline/
+      Handler: app.draft
+      Timeout: 120
+      Environment:
+        Variables: {DRAFT_MODEL_ID: !Ref DraftModelId}
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel]
+              Resource:
+                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/in.*
+                - arn:aws:bedrock:*::foundation-model/anthropic.*
+
+  VerifyDraftFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/pipeline/
+      Handler: app.verify_draft
+      Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref CasesTable}
+
+  ScheduleDeadlinesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/pipeline/
+      Handler: app.schedule_deadlines
+      Environment:
+        Variables:
+          SCHEDULE_GROUP: !Ref DeadlineScheduleGroup
+          REMINDER_ARN: !GetAtt ReminderFunction.Arn
+          SCHEDULER_ROLE_ARN: !GetAtt SchedulerRole.Arn
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
+        - Statement:
+            - Effect: Allow
+              Action: [scheduler:CreateSchedule, scheduler:DeleteSchedule, scheduler:GetSchedule]
+              Resource: !Sub arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/${DeadlineScheduleGroup}/*
+            - Effect: Allow
+              Action: iam:PassRole
+              Resource: !GetAtt SchedulerRole.Arn
+
+  # ---------------------------------------------------------------- reminders
+  DeadlineScheduleGroup:
+    Type: AWS::Scheduler::ScheduleGroup
+    Properties:
+      Name: !Sub hakku-deadlines-${Stage}
+
+  ReminderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/reminder/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
+        - Statement:
+            - Effect: Allow
+              Action: [ses:SendEmail]
+              Resource: "*"   # demo: SES sandbox, team-verified addresses only
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: scheduler.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition: {StringEquals: {"aws:SourceAccount": !Ref AWS::AccountId}}
+      Policies:
+        - PolicyName: InvokeReminder
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt ReminderFunction.Arn
+
+  # ---------------------------------------------------------------- orchestration
+  CasePipeline:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Type: STANDARD
+      DefinitionUri: statemachine/case_pipeline.asl.json
+      Tracing: {Enabled: true}
+      DefinitionSubstitutions:
+        HashEvidenceArn: !GetAtt HashEvidenceFunction.Arn
+        ExtractArn: !GetAtt ExtractFunction.Arn
+        TranscribeArn: !GetAtt TranscribeFunction.Arn
+        StoreTaskTokenArn: !GetAtt StoreTaskTokenFunction.Arn
+        RuleEngineArn: !GetAtt RuleEngineFunction.Arn
+        DraftArn: !GetAtt DraftFunction.Arn
+        VerifyDraftArn: !GetAtt VerifyDraftFunction.Arn
+        ScheduleDeadlinesArn: !GetAtt ScheduleDeadlinesFunction.Arn
+      Policies:
+        - LambdaInvokePolicy: {FunctionName: !Ref HashEvidenceFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref ExtractFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref TranscribeFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref StoreTaskTokenFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref RuleEngineFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref DraftFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref VerifyDraftFunction}
+        - LambdaInvokePolicy: {FunctionName: !Ref ScheduleDeadlinesFunction}
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  EvidenceBucketName:
+    Value: !Ref EvidenceBucket
+  CasesTableName:
+    Value: !Ref CasesTable
+  CasePipelineArn:
+    Value: !Ref CasePipeline

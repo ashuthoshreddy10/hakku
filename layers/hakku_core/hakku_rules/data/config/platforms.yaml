@@ -1,0 +1,20 @@
+# Operator configuration (edited by the union / deployer, not by riders).
+# workers_100_plus: true | false | unknown
+# idrc_confirmed:   true only once the platform's Telangana IDRC is confirmed.
+# grievance_contact: fill from the platform's official published channel only.
+
+weekly_off: [SUN]          # Sunday-only is the conservative (earlier-deadline) choice.
+second_saturday_off: false # Telangana government offices close on 2nd Saturday; unconfirmed for platform IDRCs.
+
+platforms:
+  zomato:  {display: Zomato,  workers_100_plus: unknown, idrc_confirmed: false, grievance_contact: null}
+  swiggy:  {display: Swiggy,  workers_100_plus: unknown, idrc_confirmed: false, grievance_contact: null}
+  zepto:   {display: Zepto,   workers_100_plus: unknown, idrc_confirmed: false, grievance_contact: null}
+  blinkit: {display: Blinkit, workers_100_plus: unknown, idrc_confirmed: false, grievance_contact: null}
+  uber:    {display: Uber,    workers_100_plus: unknown, idrc_confirmed: false, grievance_contact: null}
+  ola:     {display: Ola,     workers_100_plus: unknown, idrc_confirmed: false, grievance_contact: null}
+  rapido:  {display: Rapido,  workers_100_plus: unknown, idrc_confirmed: false, grievance_contact: null}
+
+fallback_target: >-
+  IDRC not confirmed for this platform. Address the packet to the platform's published
+  grievance contact, or to the Telangana Labour Department through the union.
