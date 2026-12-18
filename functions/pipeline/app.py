@@ -1,7 +1,7 @@
 """Pipeline step Lambdas. One module, one handler per step (separate functions in SAM).
 
-STATUS: scaffold. Steps marked STUB return placeholders and are replaced during the
-build (hash/extract/transcribe/draft/verify). store_task_token is real.
+STATUS: steps marked STUB return placeholders until built (extract/transcribe/draft/verify/
+schedule). store_task_token is real. Hashing and sealing live in seal.py.
 """
 import os
 import time
@@ -32,7 +32,6 @@ def _stub(step):
     return handler
 
 
-hash_evidence = _stub("hash_evidence")      # STUB: SHA-256 per object, EVIDENCE# items
 extract = _stub("extract")                  # STUB: Bedrock vision -> schema JSON with evidence IDs
 transcribe = _stub("transcribe")            # STUB: Transcribe batch te-IN / hi-IN
 draft = _stub("draft")                      # STUB: Bedrock drafting

@@ -2,3 +2,4 @@ PyYAML==6.0.3
 pytest>=8
 boto3
 cfn-lint
+moto[dynamodb,s3,stepfunctions]>=5

@@ -49,7 +49,9 @@ def test_no_banned_words_in_engine_output(engine, srinu, mutate):
 # -- status machine --------------------------------------------------------------
 
 def test_happy_path_ends_at_ready_not_filed():
-    s = S.transition(S.DRAFT, S.WAITING_RIDER_CONFIRMATION, actor_role="rider", consent_recorded=True)
+    s = S.transition(S.DRAFT, S.INTAKE, actor_role="rider", consent_recorded=True)
+    s = S.transition(s, S.PROCESSING, actor_role="rider", evidence_count=1)
+    s = S.transition(s, S.WAITING_RIDER_CONFIRMATION, actor_role="system")
     s = S.transition(s, S.WAITING_CASEWORKER_REVIEW, actor_role="system")
     s = S.transition(s, S.READY_FOR_FILING, actor_role="caseworker", identity_verified=True)
     assert s == S.READY_FOR_FILING
@@ -58,7 +60,12 @@ def test_happy_path_ends_at_ready_not_filed():
 
 def test_no_consent_no_progress():
     with pytest.raises(S.TransitionError):
-        S.transition(S.DRAFT, S.WAITING_RIDER_CONFIRMATION, actor_role="rider", consent_recorded=False)
+        S.transition(S.DRAFT, S.INTAKE, actor_role="rider", consent_recorded=False)
+
+
+def test_no_evidence_no_submit():
+    with pytest.raises(S.TransitionError):
+        S.transition(S.INTAKE, S.PROCESSING, actor_role="rider", evidence_count=0)
 
 
 def test_rider_cannot_approve():
