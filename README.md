@@ -190,6 +190,14 @@ API note: rider routes live under `/r/cases/{id}/...` (capability link, no login
 caseworker routes are `/cases`, `/queue`, `/cases/{id}`, `/cases/{id}/approve`,
 `/cases/{id}/filed` (Cognito JWT).
 
+## Evaluation
+
+`eval/` holds 18 labelled synthetic screenshots (Telugu, Hindi, English, plus edge cases such
+as a hidden instruction to the model and a customer's phone number) and a harness that runs
+them through the production extraction path and reports per-field accuracy and critical
+failures. It has been checked with a dry run; **no model has been scored yet**. See
+`eval/README.md`.
+
 ## Limits (stated, not hidden)
 
 - The Rules text and official holiday lists have not been read; affected values are flagged.
