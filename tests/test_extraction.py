@@ -209,6 +209,69 @@ def test_injection_text_is_data(ready_case, monkeypatch):
     assert events[-1]["data"]["instructions_in_evidence"]
 
 
+class Ctx:
+    """A Lambda context with a fixed amount of time left."""
+    def __init__(self, seconds):
+        self.ms = int(seconds * 1000)
+
+    def get_remaining_time_in_millis(self):
+        return self.ms
+
+
+def test_extract_skips_model_calls_when_time_is_short(ready_case, monkeypatch):
+    # Less time left than one worst-case model call: no call is made and every file falls back
+    # to manual entry, instead of the Lambda timing out (and Step Functions re-running it).
+    fake = FakeBedrock([raw(), raw()])
+    monkeypatch.setattr(ready_case["bedrock"], "_client", fake)
+    out = ready_case["extract"].handler({"case_id": ready_case["cid"]}, Ctx(60))
+    assert fake.calls == [] and out["read"] == 0 and len(out["manual_entry"]) == 2
+    ex = ready_case["store"].items(ready_case["cid"], "EXTRACTION#")
+    assert {e["status"] for e in ex} == {"manual_entry"} and "time limit" in ex[0]["error"]
+
+
+def test_extract_reads_files_when_time_allows(ready_case, monkeypatch):
+    fake = FakeBedrock([raw(), raw(document_kind="earnings")])
+    monkeypatch.setattr(ready_case["bedrock"], "_client", fake)
+    out = ready_case["extract"].handler({"case_id": ready_case["cid"]}, Ctx(300))
+    assert out["read"] == 2 and len(fake.calls) == 2
+
+
+def test_fallback_is_skipped_when_no_time_is_left(monkeypatch):
+    import time
+
+    import bedrock
+    fake = FakeBedrock([], fail_models={"primary"})
+    monkeypatch.setattr(bedrock, "_client", fake)
+    with pytest.raises(bedrock.ModelError, match="not enough time"):
+        bedrock.call_tool(system="s", content=[{"text": "x"}], tool=X.TOOL, models=["primary", "fallback"],
+                          deadline=time.monotonic() + bedrock.MODEL_BUDGET - 1)
+    assert fake.calls == []
+
+
+def test_read_timeout_falls_back_to_second_model(monkeypatch):
+    from botocore.exceptions import ReadTimeoutError
+
+    import bedrock
+
+    class Slow(FakeBedrock):
+        def converse(self, **kw):
+            if kw["modelId"] == "primary":
+                self.calls.append(kw)
+                raise ReadTimeoutError(endpoint_url="https://bedrock")
+            return super().converse(**kw)
+
+    fake = Slow([raw()])
+    monkeypatch.setattr(bedrock, "_client", fake)
+    r = bedrock.call_tool(system="s", content=[{"text": "x"}], tool=X.TOOL, models=["primary", "fallback"])
+    assert r["model"] == "fallback" and [c["modelId"] for c in fake.calls] == ["primary", "fallback"]
+
+
+def test_bedrock_client_limits():
+    import bedrock
+    assert bedrock.READ_TIMEOUT == 45 and bedrock.MAX_ATTEMPTS == 2
+    assert bedrock.MODEL_BUDGET >= bedrock.MAX_ATTEMPTS * (bedrock.READ_TIMEOUT + bedrock.CONNECT_TIMEOUT)
+
+
 # -- transcription ----------------------------------------------------------------------------------
 
 class FakeTranscribe:

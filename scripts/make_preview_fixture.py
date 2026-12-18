@@ -77,7 +77,7 @@ class NoSfn:
         pass
 
 
-def fake_call_tool(*, system, content, tool, models, max_tokens=1500):
+def fake_call_tool(*, system, content, tool, models, max_tokens=1500, deadline=None):
     if tool["toolSpec"]["name"] == "record_translation":
         raise RuntimeError("preview: no translation model is connected")
     return {"input": NOTICE, "model": "preview-fixed-reading", "usage": {}, "latency_ms": 0}

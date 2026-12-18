@@ -6,7 +6,7 @@ Routes
   POST /r/cases/{id}/answers    rider's answers to the intake questions
   POST /r/cases/{id}/evidence   presigned POST for one file (type and size enforced by S3)
   POST /r/cases/{id}/submit     start the pipeline -> status processing
-  POST /r/cases/{id}/confirm    rider confirms facts (built with the pipeline; 501 for now)
+  POST /r/cases/{id}/confirm    rider confirms or corrects the suggested facts; resumes the pipeline
 
 The token travels in the X-Hakku-Link header, never in the URL path or query.
 """
@@ -20,15 +20,18 @@ from pathlib import Path
 import boto3
 import yaml
 from botocore.config import Config
-from botocore.exceptions import ClientError
 
 from hakku_rules import status as S
 from hakku_store import caps
 from hakku_store import facts as F
 from hakku_store import evidence as E
+from hakku_store import resume as R
 from hakku_store.http import HttpError, body, handle, header, path_id, respond, route
 from hakku_store.store import ConflictError, Store, iso, utcnow
 
+# One attempt per call inside botocore; hakku_store.resume does the bounded, classified retries,
+# so the worst case stays well inside the 30 s Lambda and API Gateway limits.
+SFN_CONFIG = Config(retries={"total_max_attempts": 1}, connect_timeout=2, read_timeout=4)
 UPLOAD_URL_SECONDS = 300
 VIEW_URL_SECONDS = 600
 LANGS = {"te", "hi", "en", "ur"}
@@ -60,7 +63,7 @@ def s3():
 def sfn():
     global _sfn
     if _sfn is None:
-        _sfn = boto3.client("stepfunctions")
+        _sfn = boto3.client("stepfunctions", config=SFN_CONFIG)
     return _sfn
 
 
@@ -248,9 +251,34 @@ def request_upload(event):
                          "max_bytes": max_bytes})
 
 
+def start_pipeline(case_id: str) -> dict:
+    """Start the run for a case already marked processing. Idempotent: the run name is fixed, so a
+    retry never starts a second run. If it cannot be started, the case goes back to intake so the
+    rider can press "Send to union" again; nothing is left in processing without a run."""
+    outcome, code = R.start(sfn(), state_machine_arn=os.environ["STATE_MACHINE_ARN"], name=f"{case_id}-1",
+                            input_json=json.dumps({"case_id": case_id}))
+    if outcome == R.STARTED:
+        try:
+            store().record(case_id, actor="system:rider_api", action="pipeline_started",
+                           data={"already_existed": code == "ExecutionAlreadyExists"},
+                           set_meta={"pipelineStartedAt": iso(utcnow())})
+        except ConflictError:
+            pass  # the run is going; its own steps record their progress
+        return respond(202, view(case_id))
+    try:
+        store().record(case_id, actor="system:rider_api", action="pipeline_start_failed", data={"error": code},
+                       expect_status=S.PROCESSING, set_meta={"status": S.INTAKE, "pipelineStartError": code})
+    except ConflictError:
+        pass
+    raise HttpError(503, "Hakku could not send your case just now. Your files are safe; please press Send again.")
+
+
 def submit(event):
     meta = authorise(event)
     case_id = meta["caseId"]
+    if meta["status"] == S.PROCESSING and not meta.get("pipelineStartedAt"):
+        # An earlier submit was interrupted before its run was confirmed: start it now (idempotent).
+        return start_pipeline(case_id)
     ev = store().evidence(case_id)
     sealed = [e for e in ev if e["state"] == "sealed" and not e.get("duplicateOf")]
     pending = [e for e in ev if e["state"] == "pending_upload"]
@@ -264,15 +292,17 @@ def submit(event):
                        set_meta={"status": S.PROCESSING, "submittedAt": iso(utcnow())})
     except ConflictError as e:
         raise HttpError(409, "case already submitted") from e
-    sfn().start_execution(stateMachineArn=os.environ["STATE_MACHINE_ARN"], name=f"{case_id}-1",
-                          input=f'{{"case_id": "{case_id}"}}')
-    return respond(202, view(case_id))
+    return start_pipeline(case_id)
 
 
 def confirm(event):
     """Rider confirms (or corrects) every fact. Only now can the rule engine use them."""
     meta = authorise(event)
     case_id = meta["caseId"]
+    if (meta["status"] == S.WAITING_RIDER_CONFIRMATION and meta.get("riderConfirmedAt")
+            and meta.get("taskToken") and meta.get("resumePending")):
+        # Facts were saved but the pipeline could not be resumed: retry the resume only.
+        return _resume_after_confirm(case_id, meta["taskToken"])
     if meta["status"] != S.WAITING_RIDER_CONFIRMATION or meta.get("riderConfirmedAt"):
         raise HttpError(409, "facts can be confirmed only once, when Hakku asks")
     if not meta.get("taskToken"):
@@ -296,15 +326,20 @@ def confirm(event):
     try:
         store().record(case_id, actor="rider", action="facts_confirmed", expect_status=S.WAITING_RIDER_CONFIRMATION,
                        data={n: {"value": v, "source": s or "rider_statement"} for n, (v, s) in sorted(facts.items())},
-                       set_meta={"riderConfirmedAt": now, "taskToken": ""}, puts=puts)
+                       set_meta={"riderConfirmedAt": now}, puts=puts)  # token kept until the run resumes
     except ConflictError as e:
         raise HttpError(409, "case changed; reload") from e
-    try:
-        sfn().send_task_success(taskToken=meta["taskToken"], output=json.dumps({"case_id": case_id}))
-    except ClientError as e:
-        store().record(case_id, actor="system:rider_api", action="resume_failed",
-                       data={"error": e.response["Error"]["Code"]})
-        raise HttpError(409, "this case timed out; your union caseworker will follow up") from e
+    return _resume_after_confirm(case_id, meta["taskToken"])
+
+
+def _resume_after_confirm(case_id: str, token: str):
+    outcome, _ = R.settle(store(), sfn(), case_id, token, actor="system:rider_api",
+                          output=json.dumps({"case_id": case_id}))
+    if outcome == R.GONE_OUTCOME:
+        raise HttpError(409, "this case timed out; your union caseworker will follow up")
+    if outcome == R.PENDING:
+        raise HttpError(503, "Your answers are saved, but Hakku could not continue just now. "
+                             "Please press Confirm again in a minute.", saved=True)
     return respond(200, view(case_id))
 
 

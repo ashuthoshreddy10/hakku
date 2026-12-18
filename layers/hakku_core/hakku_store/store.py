@@ -138,6 +138,22 @@ class Store:
                 raise ConflictError(f"write conditions failed: {reasons}") from e
         raise ConflictError("too many concurrent writes")
 
+    def clear_task_token(self, case_id: str, token: str) -> bool:
+        """Clear the stored task token once the paused run has been resumed, but only if it is still
+        the same token: the run may already have paused again and stored a new one. Not an event:
+        tokens never enter the event log. Returns False if the token had already changed."""
+        try:
+            self.table.update_item(
+                Key={"PK": f"CASE#{case_id}", "SK": "META"},
+                UpdateExpression="SET taskToken = :empty REMOVE resumePending",
+                ConditionExpression="taskToken = :token",
+                ExpressionAttributeValues={":empty": "", ":token": token})
+            return True
+        except ClientError as e:
+            if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return False
+            raise
+
     @staticmethod
     def _event_item(ev: dict, expires_at) -> dict:
         item = {"PK": f"CASE#{ev['case_id']}", "SK": f"EVENT#{ev['seq']:06d}", **ev}

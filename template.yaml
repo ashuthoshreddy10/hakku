@@ -220,7 +220,9 @@ Resources:
 
   RiderApiFunction:
     Type: AWS::Serverless::Function
+    DependsOn: RiderApiLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-rider-api
       CodeUri: functions/rider_api/
       Handler: app.handler
       Environment:
@@ -252,7 +254,9 @@ Resources:
 
   CaseworkerApiFunction:
     Type: AWS::Serverless::Function
+    DependsOn: CaseworkerApiLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-caseworker-api
       CodeUri: functions/caseworker_api/
       Handler: app.handler
       Environment:
@@ -287,7 +291,9 @@ Resources:
   # ---------------------------------------------------------------- pipeline steps
   RuleEngineFunction:
     Type: AWS::Serverless::Function
+    DependsOn: RuleEngineLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-rule-engine
       CodeUri: functions/rules/
       Handler: app.handler
       Description: Deterministic rule engine. No AI, no network.
@@ -296,7 +302,9 @@ Resources:
 
   StoreTaskTokenFunction:
     Type: AWS::Serverless::Function
+    DependsOn: StoreTaskTokenLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-store-task-token
       CodeUri: functions/pipeline/
       Handler: app.store_task_token
       Policies:
@@ -304,7 +312,9 @@ Resources:
 
   EscalateFunction:
     Type: AWS::Serverless::Function
+    DependsOn: EscalateLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-escalate
       CodeUri: functions/pipeline/
       Handler: app.escalate
       Description: Records a timed-out pause or failed step on the case for the caseworker queue.
@@ -313,7 +323,9 @@ Resources:
 
   SealEvidenceFunction:
     Type: AWS::Serverless::Function
+    DependsOn: SealEvidenceLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-seal-evidence
       CodeUri: functions/pipeline/
       Handler: seal.on_object_created
       Timeout: 60
@@ -339,7 +351,9 @@ Resources:
 
   HashEvidenceFunction:
     Type: AWS::Serverless::Function
+    DependsOn: HashEvidenceLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-hash-evidence
       CodeUri: functions/pipeline/
       Handler: seal.sweep_case
       Timeout: 120
@@ -348,10 +362,12 @@ Resources:
 
   ExtractFunction:
     Type: AWS::Serverless::Function
+    DependsOn: ExtractLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-extract
       CodeUri: functions/pipeline/
       Handler: extract.handler
-      Timeout: 120
+      Timeout: 300   # model calls stop well before this (bedrock.MODEL_BUDGET)
       Environment:
         Variables: {EXTRACT_MODEL_ID: !Ref ExtractModelId, FALLBACK_MODEL_ID: !Ref FallbackModelId}
       Policies:
@@ -362,17 +378,19 @@ Resources:
             - Effect: Allow
               Action: [bedrock:InvokeModel]
               Resource:
-                # Any cross-Region inference profile in this account (the prefix, e.g. in. or apac.,
-                # depends on what Bedrock offers in the Region), plus the models it routes to.
+                # The APAC cross-Region inference profiles are called from this Region; Bedrock then
+                # runs the Nova model in one of the profile's destination Regions (Mumbai, Singapore,
+                # Sydney, Tokyo, Seoul, Osaka), so the foundation-model ARN allows any Region.
                 - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*
-                - arn:aws:bedrock:*::foundation-model/anthropic.*
                 - arn:aws:bedrock:*::foundation-model/amazon.nova-*
 
   # Transcribe reads the voice note and writes its JSON with the caller's permissions, into the
   # case's own prefix in the evidence bucket under the same KMS key.
   TranscribeStartFunction:
     Type: AWS::Serverless::Function
+    DependsOn: TranscribeStartLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-transcribe-start
       CodeUri: functions/pipeline/
       Handler: transcribe.start
       Environment:
@@ -392,17 +410,21 @@ Resources:
 
   TranscribeCheckFunction:
     Type: AWS::Serverless::Function
+    DependsOn: TranscribeCheckLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-transcribe-check
       CodeUri: functions/pipeline/
       Handler: transcribe.check
       Policies: *TranscribePolicies
 
   DraftFunction:
     Type: AWS::Serverless::Function
+    DependsOn: DraftLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-draft
       CodeUri: functions/pipeline/
       Handler: draft.handler
-      Timeout: 120
+      Timeout: 300   # model calls stop well before this (bedrock.MODEL_BUDGET)
       Environment:
         Variables: {DRAFT_MODEL_ID: !Ref DraftModelId, FALLBACK_MODEL_ID: !Ref FallbackModelId}
       Policies:
@@ -411,15 +433,17 @@ Resources:
             - Effect: Allow
               Action: [bedrock:InvokeModel]
               Resource:
-                # Any cross-Region inference profile in this account (the prefix, e.g. in. or apac.,
-                # depends on what Bedrock offers in the Region), plus the models it routes to.
+                # The APAC cross-Region inference profiles are called from this Region; Bedrock then
+                # runs the Nova model in one of the profile's destination Regions (Mumbai, Singapore,
+                # Sydney, Tokyo, Seoul, Osaka), so the foundation-model ARN allows any Region.
                 - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*
-                - arn:aws:bedrock:*::foundation-model/anthropic.*
                 - arn:aws:bedrock:*::foundation-model/amazon.nova-*
 
   VerifyDraftFunction:
     Type: AWS::Serverless::Function
+    DependsOn: VerifyDraftLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-verify-draft
       CodeUri: functions/pipeline/
       Handler: draft.verify_handler
       Policies:
@@ -427,7 +451,9 @@ Resources:
 
   ScheduleDeadlinesFunction:
     Type: AWS::Serverless::Function
+    DependsOn: ScheduleDeadlinesLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-schedule-deadlines
       CodeUri: functions/pipeline/
       Handler: schedule.handler
       Environment:
@@ -449,7 +475,9 @@ Resources:
 
   ReminderFunction:
     Type: AWS::Serverless::Function
+    DependsOn: ReminderLogGroup
     Properties:
+      FunctionName: !Sub hakku-${Stage}-reminder
       CodeUri: functions/reminder/
       Handler: app.handler
       Environment:
@@ -481,6 +509,122 @@ Resources:
               - Effect: Allow
                 Action: lambda:InvokeFunction
                 Resource: !GetAtt ReminderFunction.Arn
+
+  # ---------------------------------------------------------------- logs
+  # One log group per function, created before the function (DependsOn), named exactly as Lambda
+  # names it (/aws/lambda/<FunctionName>), so Lambda never creates an unmanaged one. 3-day
+  # retention for the demo; deleted with the stack.
+  RiderApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-rider-api
+      RetentionInDays: 3
+
+  CaseworkerApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-caseworker-api
+      RetentionInDays: 3
+
+  RuleEngineLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-rule-engine
+      RetentionInDays: 3
+
+  StoreTaskTokenLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-store-task-token
+      RetentionInDays: 3
+
+  EscalateLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-escalate
+      RetentionInDays: 3
+
+  SealEvidenceLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-seal-evidence
+      RetentionInDays: 3
+
+  HashEvidenceLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-hash-evidence
+      RetentionInDays: 3
+
+  ExtractLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-extract
+      RetentionInDays: 3
+
+  TranscribeStartLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-transcribe-start
+      RetentionInDays: 3
+
+  TranscribeCheckLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-transcribe-check
+      RetentionInDays: 3
+
+  DraftLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-draft
+      RetentionInDays: 3
+
+  VerifyDraftLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-verify-draft
+      RetentionInDays: 3
+
+  ScheduleDeadlinesLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-schedule-deadlines
+      RetentionInDays: 3
+
+  ReminderLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/hakku-${Stage}-reminder
+      RetentionInDays: 3
 
   # ---------------------------------------------------------------- orchestration
   CasePipeline:
