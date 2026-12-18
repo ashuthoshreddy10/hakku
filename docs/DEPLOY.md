@@ -15,11 +15,14 @@ EventBridge Scheduler reminders). Nothing in it files a complaint.
 
 - Bedrock model access in ap-south-1 for the models named by the `ExtractModelId`,
   `FallbackModelId` and `DraftModelId` parameters. Bedrock console -> Model access. The
-  defaults are India (`in.`) cross-Region inference profile IDs; **confirm the exact IDs in
-  the console** (Bedrock -> Cross-Region inference) and pass the real ones as parameter
-  overrides if they differ. If only a wider profile such as `apac.` is offered, requests may
-  be served outside India: change the "inference stays within India" wording in the README,
-  writeup and video to match. Without model
+  defaults are Amazon Nova (Pro for reading and translating, Lite as fallback) through the
+  Asia Pacific (`apac.`) cross-Region inference profiles. Nova is billed as Amazon Bedrock,
+  so promotional credits cover it; Anthropic models on Bedrock are billed through AWS
+  Marketplace and usually are not covered. **Confirm the exact IDs in the console**
+  (Bedrock -> Cross-Region inference) and pass the real ones as parameter overrides if they
+  differ. If an India (`in.`) profile is offered for the model, prefer it and you may then
+  say "inference stays within India"; with `apac.` requests can be served in other
+  Asia Pacific Regions, so keep the docs' current wording. Without model
   access the pipeline still runs: files fall back to manual entry by the rider and the
   English packet stands without a translation.
 
