@@ -10,17 +10,13 @@ Routes
 from __future__ import annotations
 
 import os
-from datetime import timedelta
-
 import boto3
 
 from hakku_rules import status as S
-from hakku_store import caps
+from hakku_store import caps, cases
 from hakku_store.http import HttpError, body, handle, path_id, respond, route
-from hakku_store.store import Store, iso, utcnow
+from hakku_store.store import Store
 
-LINK_DAYS = 3
-SYNTHETIC_TTL_DAYS = 7
 VIEW_URL_SECONDS = 300
 
 _store: Store | None = None
@@ -57,26 +53,8 @@ def create_case(event):
     synthetic = True if stage == "demo" else b.get("synthetic")
     if not isinstance(synthetic, bool):
         raise HttpError(400, "synthetic must be true or false")
-    label = str(b.get("label") or "")[:80]
-    now = utcnow()
-    case_id, token = caps.new_case_id(), caps.new_token()
-    meta = {
-        "status": S.DRAFT, "synthetic": synthetic, "label": label, "createdBy": sub,
-        "linkHash": caps.token_hash(token), "linkExpiresAt": iso(now + timedelta(days=LINK_DAYS)),
-        "GSI1PK": "QUEUE", "GSI1SK": f"9999-12-31#{iso(now)}#{case_id}",
-    }
-    if synthetic:
-        meta["expiresAt"] = int((now + timedelta(days=SYNTHETIC_TTL_DAYS)).timestamp())
-    store().create_case(case_id, meta, actor=f"caseworker:{sub}",
-                        data={"synthetic": synthetic, "label": label}, now=now)
-    app_url = os.environ.get("APP_URL", "").rstrip("/")
-    return respond(201, {
-        "case_id": case_id,
-        "rider_link": f"{app_url}/r/{case_id}#t={token}",
-        "token_shown_once": True,
-        "link_expires_at": meta["linkExpiresAt"],
-        "synthetic": synthetic,
-    })
+    return respond(201, cases.new_case(store(), created_by=f"caseworker:{sub}", synthetic=synthetic,
+                                       label=str(b.get("label") or ""), app_url=os.environ.get("APP_URL", "")))
 
 
 def queue(event):
