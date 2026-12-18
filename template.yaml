@@ -66,6 +66,9 @@ Globals:
         LOCK_MODE: !Ref ObjectLockMode
         LOCK_DAYS: !Ref ObjectLockDays
 
+Conditions:
+  IsDemo: !Equals [!Ref Stage, demo]
+
 Resources:
   # ---------------------------------------------------------------- shared code
   CoreLayer:
@@ -99,7 +102,8 @@ Resources:
             - {AttributeName: GSI1SK, KeyType: RANGE}
           Projection: {ProjectionType: ALL}
       TimeToLiveSpecification: {AttributeName: expiresAt, Enabled: true}
-      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+      # Off for the synthetic demo stage (nothing worth restoring); on for any other stage.
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: !If [IsDemo, false, true]}
       SSESpecification: {SSEEnabled: true}
 
   EvidenceKey:
