@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >-
   Hakku: rule-checked case files for blocked Telangana gig workers.
-  Storage and compute in ap-south-1; Bedrock via a cross-Region inference profile (Amazon Nova by default).
+  Application infrastructure in ap-south-1; Bedrock inference uses APAC cross-Region profiles.
 
 Parameters:
   Stage:
@@ -24,7 +24,7 @@ Parameters:
   ExtractModelId:
     Type: String
     Default: apac.amazon.nova-pro-v1:0
-    Description: Inference profile for reading screenshots (Amazon Nova by default, covered by AWS credits). Confirm the exact ID in the Bedrock console; use an India (in.) profile if one is offered.
+    Description: APAC cross-Region inference profile for reading screenshots. Confirm the exact ID and destination Regions in the Bedrock console.
   FallbackModelId:
     Type: String
     Default: apac.amazon.nova-lite-v1:0
