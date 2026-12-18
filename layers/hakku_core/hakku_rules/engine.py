@@ -78,6 +78,8 @@ def _item(spec: dict, result: str, *, detail: str | None = None, sources: list |
     }
     if spec.get("verify_note"):
         out["verify_note"] = spec["verify_note"]
+    if spec.get("caseworker_override"):
+        out["overridable"] = True
     if detail:
         out["detail"] = detail
     if sources:

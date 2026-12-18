@@ -35,6 +35,7 @@ const real = {
   answers: (id, tok, body) => call("POST", `/r/cases/${id}/answers`, tok, body),
   requestUpload: (id, tok, body) => call("POST", `/r/cases/${id}/evidence`, tok, body),
   submit: (id, tok) => call("POST", `/r/cases/${id}/submit`, tok, {}),
+  confirm: (id, tok, body) => call("POST", `/r/cases/${id}/confirm`, tok, body),
   async uploadToS3(upload, file) {
     const form = new FormData();
     for (const [k, v] of Object.entries(upload.fields)) form.append(k, v);

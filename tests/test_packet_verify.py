@@ -94,3 +94,11 @@ def test_translation_keeping_invariants_passes():
 def test_translation_drift_rejected(bad, problem):
     res = verify.verify_translation(SRC, bad)
     assert not res["ok"] and any(problem in x for x in res["problems"])
+
+
+def test_reason_ending_in_full_stop_gets_no_second_one(srinu):
+    from hakku_rules import packet as P
+    from hakku_rules.engine import evaluate
+    facts = {**srinu, "reason_text": {**srinu["reason_text"], "value": "Multiple customer complaints."}}
+    text = P.build(evaluate(facts), facts)["text"]
+    assert '"Multiple customer complaints."' in text and '".' not in text.split("reason given was")[1][:60]

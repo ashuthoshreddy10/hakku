@@ -25,10 +25,12 @@ Built for WeMakeDevs Winter Hacks 2026 (AWS). All work in this repository was do
 | Intake: caseworker creates case + rider link, consent and union authorisation, presigned upload, seal on arrival (SHA-256, file-signature check, duplicate detection, Object Lock), submit | **Built, tested against moto**; not yet deployed |
 | Hash-chained case event log with chain verification | **Built, tested** |
 | SAM stack (DynamoDB, S3 Object Lock + KMS, Cognito, HTTP API, Step Functions, Scheduler) | Written; passes `cfn-lint` and `sam validate --lint`; `sam build` succeeds; **not yet deployed** |
-| Step Functions pipeline with two human pauses | Definition written; extraction, transcription, drafting, verifier and scheduling steps are **stubs** |
-| Fact confirmation, caseworker approval, filing acknowledgement routes | Return 501 until the pipeline is built |
-| Rider intake screens (language, consent, questions, upload + voice note, sent) in Telugu, Hindi, English | **Built**; walked end to end in headless Chromium against the local preview; not yet run against the deployed API |
-| Caseworker console | Not started |
+| Step Functions pipeline: read evidence (Bedrock) + transcribe -> rider confirms -> rules -> packet -> verify -> caseworker approves -> reminders; escalation on any timeout or failure | **Built, tested against moto with Bedrock faked**; not yet run on AWS, and no real model output has been seen |
+| Rider fact confirmation, caseworker approval (identity check, judgments, overrides, edited packet re-verified), filing acknowledgement | **Built, tested** |
+| Deterministic English packet + verifier for packet and translation | **Built, tested** |
+| Deadline reminders (EventBridge Scheduler one-time schedules, 2-minute demo reminder on synthetic cases) | **Built, tested** with a fake scheduler |
+| Rider screens (language, consent, questions, upload + voice note, confirm facts) in Telugu, Hindi, English | **Built**; walked end to end in headless Chromium against the local preview; not yet run against the deployed API |
+| Caseworker console (queue, new case link, evidence, facts, rule result, packet, review, approve, record acknowledgement, event chain) | **Built**; walked in headless Chromium against preview data produced by the real pipeline (`scripts/make_preview_fixture.py`); Cognito sign-in smoke-tested |
 
 ## Legal basis and what is verified
 
@@ -92,7 +94,7 @@ A banned-words test scans all wording, the rule pack and engine output for "ille
 | Voice | Transcribe batch te-IN / hi-IN (Urdu has no locale: via hi-IN, flagged low confidence) |
 | Rule engine | Lambda + YAML rule pack (this repo) |
 | Reminders | EventBridge Scheduler one-time schedules -> Lambda -> SES (verified addresses only) |
-| Data | DynamoDB single table (`CASE#id` / `META`, `EVIDENCE#n`, `FACT#name`, `CHECK#rule`, `DEADLINE#name`, `EVENT#ts`) |
+| Data | DynamoDB single table: `CASE#id` / `META`, `EVIDENCE#`, `PROPOSAL#`, `FACT#`, `EXTRACTION#`, `TRANSCRIPT#`, `RULES#latest`, `DRAFT#lang`, `REVIEW`, `FILING`, `EVENT#000001`... |
 
 Storage and compute run in ap-south-1; Bedrock uses the India geographic inference
 profile, so data and inference stay within India.
@@ -125,7 +127,14 @@ cd web && npm ci && npm run dev
 
 With `VITE_API_URL` unset, the app runs a **local preview**: an in-browser stand-in for
 the API, with a banner saying no backend is connected. Set `VITE_API_URL` to the stack's
-`ApiUrl` output to use the real API.
+`ApiUrl` output to use the real API (and `VITE_USER_POOL_ID`, `VITE_USER_POOL_CLIENT_ID`
+for the console).
+
+Caseworker console: `/cw`. In preview it shows one synthetic case whose data was produced
+by running the real pipeline code locally (moto, Bedrock replaced by a fixed reading of the
+synthetic notice; translation reported as unavailable). Regenerate it with
+`python scripts/make_preview_fixture.py`. In the preview, the rider's suggested facts are
+fixed examples and say so.
 
 - The rider link's token is moved from the URL fragment into session storage and removed
   from the address bar on load.
@@ -154,6 +163,29 @@ the API, with a banner saying no backend is connected. Set `VITE_API_URL` to the
   update are written in one DynamoDB transaction conditioned on the sequence number, so
   concurrent writers cannot fork the chain. `GET /cases/{id}` reports whether the chain verifies.
 
+### Pipeline design: where AI is and is not used
+
+- **Reading files (Bedrock).** One call per screenshot or PDF, forced to fill a fixed tool
+  schema. Code validates every value, masks phone numbers and e-mails, and merges the
+  results into *proposals*, each tied to the evidence id and quote it came from. Text in an
+  image that tries to instruct the model is treated as data and flagged. A failed read
+  means the rider types that fact; nothing is guessed.
+- **The rider decides the facts.** The confirmation screen shows each proposal beside its
+  screenshot; low-confidence ones are highlighted. Only confirmed facts are stored as
+  `FACT#` items, and the console shows any the rider changed.
+- **Rules (no AI).** The engine reads confirmed facts only and stores the result with its
+  SHA-256.
+- **Packet.** English comes from a fixed template. Bedrock only translates it. A verifier
+  rejects a translation whose dates, times, numbers, provisions or placeholders differ from
+  the English; a caseworker's edit is checked the same way. Banned words are rejected.
+- **The caseworker decides the rest.** Approval needs an identity check and the
+  caseworker's own view on each judgment item; overriding a check needs a reason. Approval
+  gives "Ready for filing". A case becomes "Filed (acknowledgement recorded)" only when the
+  caseworker records an acknowledgement reference and date; deadlines that run from filing
+  are then computed and scheduled.
+- **Failures stop safely.** A pause that times out (3 days for the rider, 7 for the
+  caseworker) or a failed step is recorded on the case and flagged in the queue.
+
 API note: rider routes live under `/r/cases/{id}/...` (capability link, no login);
 caseworker routes are `/cases`, `/queue`, `/cases/{id}`, `/cases/{id}/approve`,
 `/cases/{id}/filed` (Cognito JWT).
@@ -165,6 +197,9 @@ caseworker routes are `/cases`, `/queue`, `/cases/{id}`, `/cases/{id}/approve`,
   those routes are shown as information only.
 - Hakku cannot see the platform's side of a case.
 - All demo cases are synthetic and labelled "SYNTHETIC CASE: dramatised".
+- The Bedrock model IDs are unconfirmed and no real model output has been seen yet, so
+  extraction and translation quality is unmeasured until the evaluation set runs.
+- The identity check is a recorded caseworker attestation, simulated in the demo.
 
 ## AI tools used
 
