@@ -356,9 +356,11 @@ Resources:
             - Effect: Allow
               Action: [bedrock:InvokeModel]
               Resource:
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/in.*
+                # Any cross-Region inference profile in this account (the prefix, e.g. in. or apac.,
+                # depends on what Bedrock offers in the Region), plus the models it routes to.
+                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*
                 - arn:aws:bedrock:*::foundation-model/anthropic.*
-                - arn:aws:bedrock:*::foundation-model/amazon.nova-lite*
+                - arn:aws:bedrock:*::foundation-model/amazon.nova-*
 
   # Transcribe reads the voice note and writes its JSON with the caller's permissions, into the
   # case's own prefix in the evidence bucket under the same KMS key.
@@ -396,15 +398,18 @@ Resources:
       Handler: draft.handler
       Timeout: 120
       Environment:
-        Variables: {DRAFT_MODEL_ID: !Ref DraftModelId}
+        Variables: {DRAFT_MODEL_ID: !Ref DraftModelId, FALLBACK_MODEL_ID: !Ref FallbackModelId}
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
         - Statement:
             - Effect: Allow
               Action: [bedrock:InvokeModel]
               Resource:
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/in.*
+                # Any cross-Region inference profile in this account (the prefix, e.g. in. or apac.,
+                # depends on what Bedrock offers in the Region), plus the models it routes to.
+                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*
                 - arn:aws:bedrock:*::foundation-model/anthropic.*
+                - arn:aws:bedrock:*::foundation-model/amazon.nova-*
 
   VerifyDraftFunction:
     Type: AWS::Serverless::Function
