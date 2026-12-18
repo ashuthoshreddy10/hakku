@@ -54,7 +54,14 @@ the console.
 ## 3. A caseworker login
 
 ```bash
-aws cognito-idp admin-create-user --region ap-south-1 --user-pool-id <UserPoolId> --username <email>
+aws cognito-idp admin-create-user --region ap-south-1 --user-pool-id <UserPoolId> --username <email> --user-attributes Name=email,Value=<email> Name=email_verified,Value=true --message-action SUPPRESS
+```
+
+Set the password yourself (12+ characters with upper case, lower case and a number), so no
+invitation e-mail is needed:
+
+```bash
+aws cognito-idp admin-set-user-password --region ap-south-1 --user-pool-id <UserPoolId> --username <email> --password '<password>' --permanent
 ```
 
 ```bash
