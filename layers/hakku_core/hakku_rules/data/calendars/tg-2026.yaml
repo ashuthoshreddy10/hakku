@@ -1,0 +1,12 @@
+# Telangana general holidays, 2026.
+# verified: false -> the official G.O. list has not been fetched yet.
+# Only national holidays and Telangana Formation Day are listed. Missing holidays
+# make deadlines EARLIER, never later, so a partial list errs on the safe side.
+year: 2026
+verified: false
+source: "TODO: Telangana GAD general holidays G.O. for 2026"
+holidays:
+  - {date: 2026-01-26, name: Republic Day}
+  - {date: 2026-06-02, name: Telangana Formation Day}
+  - {date: 2026-08-15, name: Independence Day}
+  - {date: 2026-10-02, name: Gandhi Jayanti}

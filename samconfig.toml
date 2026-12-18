@@ -1,0 +1,15 @@
+version = 0.1
+
+[default.global.parameters]
+stack_name = "hakku-demo"
+
+[default.deploy.parameters]
+region = "ap-south-1"
+capabilities = "CAPABILITY_IAM"
+resolve_s3 = true
+confirm_changeset = true
+parameter_overrides = "Stage=demo ObjectLockMode=COMPLIANCE ObjectLockDays=1"
+
+[default.build.parameters]
+cached = true
+parallel = true

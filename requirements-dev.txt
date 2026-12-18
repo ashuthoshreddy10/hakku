@@ -1,0 +1,4 @@
+PyYAML==6.0.3
+pytest>=8
+boto3
+cfn-lint
