@@ -22,9 +22,12 @@ Built for WeMakeDevs Winter Hacks 2026 (AWS). All work in this repository was do
 | Rule engine (gates, checks, judgment routing, deadlines) | **Built, tested** (`layers/hakku_core/hakku_rules`) |
 | Working-day calendar | **Built, tested**; bundled 2026/2027 holiday lists are partial and marked unverified |
 | Case status machine (never "Filed" without acknowledgement) | **Built, tested** |
+| Intake: caseworker creates case + rider link, consent and union authorisation, presigned upload, seal on arrival (SHA-256, file-signature check, duplicate detection, Object Lock), submit | **Built, tested against moto**; not yet deployed |
+| Hash-chained case event log with chain verification | **Built, tested** |
 | SAM stack (DynamoDB, S3 Object Lock + KMS, Cognito, HTTP API, Step Functions, Scheduler) | Written; passes `cfn-lint` and `sam validate --lint`; `sam build` succeeds; **not yet deployed** |
 | Step Functions pipeline with two human pauses | Definition written; extraction, transcription, drafting, verifier and scheduling steps are **stubs** |
-| Rider / caseworker APIs, frontend | Scaffold only (routes return 501) |
+| Fact confirmation, caseworker approval, filing acknowledgement routes | Return 501 until the pipeline is built |
+| Frontend | Not started |
 
 ## Legal basis and what is verified
 
@@ -103,6 +106,23 @@ Before deploying: confirm the Bedrock inference-profile IDs in the console (temp
 parameters `ExtractModelId`, `DraftModelId`, `FallbackModelId`). The evidence bucket uses
 Object Lock in **compliance mode** for the demo: locked objects cannot be deleted by
 anyone until retention ends, so the bucket is retained on stack deletion.
+
+### Intake design
+
+- A caseworker creates a case (`POST /cases`). The rider link carries a random token in the
+  URL fragment (`/r/<case>#t=<token>`), so it never reaches server logs; only its SHA-256 is
+  stored. Links expire after 3 days. A wrong token or another case's id gets the same 404.
+- Nothing can be uploaded until the rider records consent and union authorisation
+  (versioned text in `hakku_rules/data/consent/`).
+- Uploads go straight to S3 with a presigned POST that enforces content type and size.
+  The bucket has Object Lock enabled but no default retention; an EventBridge rule
+  triggers the seal function, which hashes the exact uploaded version, checks the file's
+  signature bytes against the declared type, flags duplicates by hash, compares with the
+  hash the phone computed (if sent), and only then locks that version. A file that fails
+  the check is deleted and the rejection is recorded.
+- Every change is an event in a hash chain (`EVENT#000001`, ...). The event and the case
+  update are written in one DynamoDB transaction conditioned on the sequence number, so
+  concurrent writers cannot fork the chain. `GET /cases/{id}` reports whether the chain verifies.
 
 API note: rider routes live under `/r/cases/{id}/...` (capability link, no login);
 caseworker routes are `/cases`, `/queue`, `/cases/{id}`, `/cases/{id}/approve`,

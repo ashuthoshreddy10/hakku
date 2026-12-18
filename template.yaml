@@ -13,7 +13,7 @@ Parameters:
     Type: String
     Default: COMPLIANCE
     AllowedValues: [COMPLIANCE, GOVERNANCE]
-    Description: COMPLIANCE (1 day) for synthetic demo data; GOVERNANCE for real cases so deletion requests can be honoured.
+    Description: Lock applied to each evidence version once hashed. COMPLIANCE (1 day) for synthetic demo data; GOVERNANCE for real cases so deletion requests can be honoured.
   ObjectLockDays:
     Type: Number
     Default: 1
@@ -31,6 +31,10 @@ Parameters:
   DraftModelId:
     Type: String
     Default: in.anthropic.claude-haiku-4-5-20251001-v1:0
+  AppUrl:
+    Type: String
+    Default: ""
+    Description: Public URL of the Amplify app, used to build rider links.
   AllowedOrigin:
     Type: String
     Default: "*"
@@ -49,6 +53,8 @@ Globals:
         TABLE_NAME: !Ref CasesTable
         BUCKET_NAME: !Ref EvidenceBucket
         STAGE: !Ref Stage
+        LOCK_MODE: !Ref ObjectLockMode
+        LOCK_DAYS: !Ref ObjectLockDays
 
 Resources:
   # ---------------------------------------------------------------- shared code
@@ -105,13 +111,14 @@ Resources:
     DeletionPolicy: Retain          # Object Lock: objects cannot be removed before retention ends
     UpdateReplacePolicy: Retain
     Properties:
+      # Object Lock is enabled with NO default retention: browser uploads stay simple, and
+      # the seal function locks each version explicitly after hashing it.
       ObjectLockEnabled: true
       ObjectLockConfiguration:
         ObjectLockEnabled: Enabled
-        Rule:
-          DefaultRetention:
-            Mode: !Ref ObjectLockMode
-            Days: !Ref ObjectLockDays
+      NotificationConfiguration:
+        EventBridgeConfiguration:
+          EventBridgeEnabled: true
       VersioningConfiguration: {Status: Enabled}
       BucketEncryption:
         ServerSideEncryptionConfiguration:
@@ -202,11 +209,19 @@ Resources:
     Properties:
       CodeUri: functions/rider_api/
       Handler: app.handler
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref CasePipeline
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
-        - S3WritePolicy: {BucketName: !Ref EvidenceBucket}
-        - KMSEncryptPolicy: {KeyId: !Ref EvidenceKey}
         - Statement:
+            # Presigned POST uploads are signed by this role: it needs PutObject and the KMS data key.
+            - Effect: Allow
+              Action: [s3:PutObject]
+              Resource: !Sub "${EvidenceBucket.Arn}/cases/*"
+            - Effect: Allow
+              Action: [kms:GenerateDataKey, kms:Encrypt]
+              Resource: !GetAtt EvidenceKey.Arn
             - Effect: Allow
               Action: [states:StartExecution]
               Resource: !Ref CasePipeline
@@ -225,6 +240,9 @@ Resources:
     Properties:
       CodeUri: functions/caseworker_api/
       Handler: app.handler
+      Environment:
+        Variables:
+          APP_URL: !Ref AppUrl
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
         - S3ReadPolicy: {BucketName: !Ref EvidenceBucket}
@@ -256,15 +274,40 @@ Resources:
       Policies:
         - DynamoDBWritePolicy: {TableName: !Ref CasesTable}
 
+  SealEvidenceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/pipeline/
+      Handler: seal.on_object_created
+      Timeout: 60
+      Description: Hash each uploaded version, check its file signature, detect duplicates, then Object Lock it.
+      Policies: &SealPolicies
+        - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
+        - KMSDecryptPolicy: {KeyId: !Ref EvidenceKey}
+        - Statement:
+            - Effect: Allow
+              Action: [s3:GetObject, s3:GetObjectVersion, s3:PutObjectRetention, s3:DeleteObjectVersion]
+              Resource: !Sub "${EvidenceBucket.Arn}/cases/*"
+      Events:
+        Uploaded:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: [aws.s3]
+              detail-type: [Object Created]
+              detail:
+                bucket: {name: [!Ref EvidenceBucket]}
+                object: {key: [{prefix: cases/}]}
+            RetryPolicy: {MaximumRetryAttempts: 4, MaximumEventAgeInSeconds: 3600}
+
   HashEvidenceFunction:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: functions/pipeline/
-      Handler: app.hash_evidence
-      Policies:
-        - S3ReadPolicy: {BucketName: !Ref EvidenceBucket}
-        - KMSDecryptPolicy: {KeyId: !Ref EvidenceKey}
-        - DynamoDBWritePolicy: {TableName: !Ref CasesTable}
+      Handler: seal.sweep_case
+      Timeout: 120
+      Description: Pipeline step. Seals anything still pending and lists the case's sealed evidence.
+      Policies: *SealPolicies
 
   ExtractFunction:
     Type: AWS::Serverless::Function

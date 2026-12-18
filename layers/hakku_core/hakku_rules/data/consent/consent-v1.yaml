@@ -1,0 +1,18 @@
+# Consent and union authorisation shown to the rider before any upload.
+# Telugu and Hindi texts are added only after a fluent reviewer checks them.
+version: consent-v1
+languages:
+  en:
+    consent: >-
+      I agree that Hakku may store the screenshots and voice note I upload, read them with
+      automated tools to suggest facts, and show them to the union caseworker handling my case.
+      I will check every suggested fact before it is used. My files are kept in India. I can ask
+      the union to delete my case.
+    union_authorisation: >-
+      I authorise the union to review my case and help me prepare a complaint. Nothing is sent
+      to the platform or any authority without the caseworker's approval, and filing happens
+      outside Hakku.
+    not_legal_advice: >-
+      Hakku is not legal advice. It checks the material you provide against published rules and
+      cannot see the platform's side.
+    synthetic_badge: "SYNTHETIC CASE: dramatised"
