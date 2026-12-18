@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CwError, auth, cwApi, isPreview } from "../lib/cwapi.js";
 
 // Caseworker console. English only. Hakku never files and never decides: this screen shows
@@ -225,10 +225,10 @@ function Queue({ onOpen }) {
 
 // ---------------------------------------------------------------- case
 
-function CaseView({ id, onBack }) {
+function CaseView({ id, onBack, api = cwApi, readOnly = false }) {
   const [d, setD] = useState(null);
   const [error, setError] = useState(null);
-  const load = useCallback(() => cwApi.getCase(id).then(setD).catch((e) => setError(e)), [id]);
+  const load = useCallback(() => api.getCase(id).then(setD).catch((e) => setError(e)), [id, api]);
   useEffect(() => { load(); }, [load]);
 
   if (error) return <section className="card"><p className="error">{error.status === 404 ? "Case not found." : error.message}</p><button className="link" onClick={onBack}>← Cases</button></section>;
@@ -239,7 +239,7 @@ function CaseView({ id, onBack }) {
 
   return (
     <div className="case">
-      <button className="link back" onClick={onBack}>← Cases</button>
+      {onBack && <button className="link back" onClick={onBack}>← Cases</button>}
       <header className="case-head card">
         <div>
           <h1>{c.label || c.caseId}</h1>
@@ -265,9 +265,9 @@ function CaseView({ id, onBack }) {
       </div>
 
       {result && <Packet d={d} />}
-      {c.status === "waiting_for_caseworker_review" && result && <Review d={d} onDone={load} />}
+      {!readOnly && c.status === "waiting_for_caseworker_review" && result && <Review d={d} onDone={load} />}
       {d.review && <ReviewRecord review={d.review} result={result} />}
-      {c.status === "ready_for_filing" && <Filing d={d} onDone={load} />}
+      {!readOnly && c.status === "ready_for_filing" && <Filing d={d} onDone={load} />}
       {d.filing && <FilingRecord filing={d.filing} />}
       <Events d={d} />
     </div>
@@ -613,5 +613,42 @@ function Events({ d }) {
         </ol>
       </details>
     </section>
+  );
+}
+
+// ---------------------------------------------------------------- replay (judges, no login)
+
+const STAGES = [["review", "1. Rider confirmed the facts"], ["ready", "2. Caseworker approved"],
+  ["filed", "3. Acknowledgement recorded"]];
+
+export function ReplayApp() {
+  const [stage, setStage] = useState("review");
+  const api = useMemo(() => ({
+    getCase: async () => {
+      const f = (await import("../lib/fixtures/caseworker.json")).default;
+      return { ...f[stage], preview: { fixture: true } };
+    },
+  }), [stage]);
+  return (
+    <div className="cw">
+      <div className="preview-banner">
+        Replay of a SYNTHETIC CASE (dramatised). Every value below was produced by Hakku's own pipeline
+        code and rule engine; the evidence-reading model was replaced by a fixed reading, and no translation model was used.
+      </div>
+      <header className="cw-top">
+        <span className="brand">Hakku <span>replay</span></span>
+        <a href="/" className="link">About</a>
+      </header>
+      <main className="cw-main">
+        <div className="stages" role="tablist">
+          {STAGES.map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={stage === k} className={"chip" + (stage === k ? " on" : "")}
+              onClick={() => setStage(k)}>{l}</button>
+          ))}
+        </div>
+        <CaseView key={stage} id="replay" api={api} readOnly />
+      </main>
+      <footer className="foot">Not legal advice. Hakku checks the material provided against published rules; it cannot see the platform's side.</footer>
+    </div>
   );
 }

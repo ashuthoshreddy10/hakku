@@ -19,9 +19,14 @@ function readLink() {
 }
 
 const CaseworkerApp = lazy(() => import("./screens/Caseworker.jsx"));
+const ReplayApp = lazy(() => import("./screens/Caseworker.jsx").then((m) => ({ default: m.ReplayApp })));
 
 export default function App() {
   const [link] = useState(readLink);
+  if (window.location.pathname === "/replay") {
+    document.documentElement.lang = "en";
+    return <Suspense fallback={<div className="spinner" />}><ReplayApp /></Suspense>;
+  }
   if (window.location.pathname === "/cw" || window.location.pathname.startsWith("/cw/")) {
     document.documentElement.lang = "en";
     return <Suspense fallback={<div className="spinner" />}><CaseworkerApp /></Suspense>;
@@ -129,7 +134,7 @@ function Home() {
         ) : (
           <p>Open the link your union sent you.</p>
         )}
-        <p className="fine"><a href="/cw">Caseworker console</a></p>
+        <p className="fine"><a href="/replay">Replay a synthetic case (no login)</a> · <a href="/cw">Caseworker console</a></p>
       </section>
     </Shell>
   );

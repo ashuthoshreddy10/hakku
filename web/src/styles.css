@@ -256,3 +256,4 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .events { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .transcript h3 { margin: 0 0 4px; }
+.stages { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -30,6 +30,7 @@ Built for WeMakeDevs Winter Hacks 2026 (AWS). All work in this repository was do
 | Deterministic English packet + verifier for packet and translation | **Built, tested** |
 | Deadline reminders (EventBridge Scheduler one-time schedules, 2-minute demo reminder on synthetic cases) | **Built, tested** with a fake scheduler |
 | Rider screens (language, consent, questions, upload + voice note, confirm facts) in Telugu, Hindi, English | **Built**; walked end to end in headless Chromium against the local preview; not yet run against the deployed API |
+| Judges' replay at `/replay` (no login; the synthetic case at three stages, read-only) | **Built**; checked in headless Chromium against a real-mode build |
 | Caseworker console (queue, new case link, evidence, facts, rule result, packet, review, approve, record acknowledgement, event chain) | **Built**; walked in headless Chromium against preview data produced by the real pipeline (`scripts/make_preview_fixture.py`); Cognito sign-in smoke-tested |
 
 ## Legal basis and what is verified
@@ -211,5 +212,9 @@ failures. It has been checked with a dry run; **no model has been scored yet**. 
 
 ## AI tools used
 
-- Claude Code (Anthropic): repository scaffold, rule engine, tests, SAM template.
-- _(add every other AI tool used before submission)_
+- Claude Code (Anthropic): most of the code, tests, SAM template, evaluation set and docs.
+- Inside the product: Amazon Bedrock models read screenshots into *suggested* facts and
+  translate the English packet. They make no decisions.
+- _(add every other AI tool used before submission; see `docs/WRITEUP.md`)_
+
+Submission drafts: `docs/WRITEUP.md` and `docs/VIDEO_SCRIPT.md`.
