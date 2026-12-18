@@ -16,7 +16,10 @@ EventBridge Scheduler reminders). Nothing in it files a complaint.
 - Bedrock model access in ap-south-1 for the models named by the `ExtractModelId`,
   `FallbackModelId` and `DraftModelId` parameters. Bedrock console -> Model access. The
   defaults are India (`in.`) cross-Region inference profile IDs; **confirm the exact IDs in
-  the console** and pass the real ones as parameter overrides if they differ. Without model
+  the console** (Bedrock -> Cross-Region inference) and pass the real ones as parameter
+  overrides if they differ. If only a wider profile such as `apac.` is offered, requests may
+  be served outside India: change the "inference stays within India" wording in the README,
+  writeup and video to match. Without model
   access the pipeline still runs: files fall back to manual entry by the rider and the
   English packet stands without a translation.
 
