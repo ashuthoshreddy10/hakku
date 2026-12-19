@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { api, createPreviewCase, isMock } from "./lib/api.js";
 import { LANGS, LANG_NAMES, translator } from "./lib/i18n.js";
 import { ConfirmScreen, ConsentScreen, LanguageScreen, QuestionsScreen, SentScreen, UploadScreen } from "./screens/Rider.jsx";
+import Landing from "./screens/Landing.jsx";
 
 // The rider link is /r/<caseId>#t=<token>. The token is moved into sessionStorage and
 // removed from the address bar at once, so it is not left on screen or in history.
@@ -119,24 +120,18 @@ function Shell({ t, lang, onLang, badge, children }) {
 function Home() {
   const t = translator("en");
   return (
-    <Shell t={t} lang={null}>
-      <section className="screen">
-        <h1>Hakku</h1>
-        <p className="lead">{t("tagline")}</p>
-        <p className="season">{t("season")}</p>
-        {isMock ? (
-          <>
-            <p>This preview runs the rider screens against an in-browser stand-in for the API.</p>
-            <button className="primary" onClick={() => {
-              const { id, token } = createPreviewCase();
-              window.location.assign(`/r/${id}#t=${token}`);
-            }}>Start a synthetic preview case</button>
-          </>
-        ) : (
-          <p>Open the link your union sent you.</p>
-        )}
-        <p className="fine"><a href="/replay">Replay a synthetic case (no login)</a> · <a href="/cw">Caseworker console</a></p>
-      </section>
-    </Shell>
+    <>
+      {isMock && <div className="preview-banner" lang="en">Local preview: no backend connected. Files stay in this browser.</div>}
+      <Landing
+        preview={isMock}
+        onPreview={() => {
+          const { id, token } = createPreviewCase();
+          window.location.assign(`/r/${id}#t=${token}`);
+        }}
+        tagline={t("tagline")}
+        season={t("season")}
+        footer={t("notLegalAdvice")}
+      />
+    </>
   );
 }
