@@ -3,6 +3,7 @@ import { api, createPreviewCase, isMock } from "./lib/api.js";
 import { LANGS, LANG_NAMES, translator } from "./lib/i18n.js";
 import { ConfirmScreen, ConsentScreen, LanguageScreen, QuestionsScreen, SentScreen, UploadScreen } from "./screens/Rider.jsx";
 import Landing from "./screens/Landing.jsx";
+import { SnowBand, SnowMark } from "./screens/Winter.jsx";
 
 // The rider link is /r/<caseId>#t=<token>. The token is moved into sessionStorage and
 // removed from the address bar at once, so it is not left on screen or in history.
@@ -102,8 +103,9 @@ function Shell({ t, lang, onLang, badge, children }) {
   return (
     <div className="app">
       {isMock && <div className="preview-banner" lang="en">Local preview: no backend connected. Files stay in this browser.</div>}
-      <header className="top">
-        <span className="brand">{t("appName")}</span>
+      <header className="top winter-top">
+        <SnowBand />
+        <SnowMark className="brand" text={t("appName")} />
         {lang && (
           <select className="lang-switch" value={lang} onChange={(e) => onLang(e.target.value)} aria-label="Language">
             {LANGS.map((l) => <option key={l} value={l}>{LANG_NAMES[l]}</option>)}

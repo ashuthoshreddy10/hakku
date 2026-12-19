@@ -1,3 +1,4 @@
+import { SnowBand, SnowMark } from "./Winter.jsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CwError, auth, cwApi, isPreview } from "../lib/cwapi.js";
 
@@ -86,8 +87,9 @@ export default function CaseworkerApp() {
           Preview console: no backend connected. The sample case was produced by Hakku's real pipeline and rule engine, run locally on synthetic data.
         </div>
       )}
-      <header className="cw-top">
-        <a className="brand" href="/cw" onClick={(e) => { e.preventDefault(); go("/cw"); }}>Hakku <span>caseworker</span></a>
+      <header className="cw-top winter-top">
+        <SnowBand />
+        <a className="brand" href="/cw" onClick={(e) => { e.preventDefault(); go("/cw"); }}><SnowMark text="Hakku" /> <span>caseworker</span></a>
         {user && (
           <span className="cw-user">{user.email}
             <button className="link" onClick={async () => { await auth.signOut(); setUser(null); }}>Sign out</button>
@@ -635,8 +637,9 @@ export function ReplayApp() {
         Replay of a SYNTHETIC CASE (dramatised). Every value below was produced by Hakku's own pipeline
         code and rule engine; the evidence-reading model was replaced by a fixed reading, and no translation model was used.
       </div>
-      <header className="cw-top">
-        <span className="brand">Hakku <span>replay</span></span>
+      <header className="cw-top winter-top">
+        <SnowBand />
+        <span className="brand"><SnowMark text="Hakku" /> <span>replay</span></span>
         <a href="/" className="link">About</a>
       </header>
       <main className="cw-main">

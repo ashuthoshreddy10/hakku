@@ -80,11 +80,11 @@ export default function Landing({ preview, onPreview, tagline, season, footer })
 
   useEffect(() => startSnowfall(snow.current), []);
   useEffect(() => {
-    let stop = () => {};
+    let stop = () => {}, live = true;
     // Wait for the web font so the letter tops are measured on the real glyphs.
-    const go = () => { stop = startSnowCap(mark.current); };
+    const go = () => { if (live) stop = startSnowCap(mark.current); };
     if (document.fonts?.ready) document.fonts.ready.then(go); else go();
-    return () => stop();
+    return () => { live = false; stop(); };
   }, []);
 
   return (
@@ -123,7 +123,7 @@ export default function Landing({ preview, onPreview, tagline, season, footer })
       <section className="band flow">
         <div className="wrap">
           <Reveal as="h2" className="sec-title">How Hakku works</Reveal>
-          <ol className="steps">
+          <ol className="flow-steps">
             {STEPS.map((s, i) => (
               <Reveal as="li" key={s.k} className="step" delay={i * 90}>
                 <span className="step-k">{s.k}</span>

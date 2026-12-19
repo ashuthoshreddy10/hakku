@@ -34,7 +34,7 @@ function loop(canvas, frame) {
   return () => { stop(); io.disconnect(); document.removeEventListener("visibilitychange", vis); };
 }
 
-export function startSnowfall(canvas, { density = 1 } = {}) {
+export function startSnowfall(canvas, { density = 1, track = "parent", max = 220 } = {}) {
   let { ctx, width, height } = fitCanvas(canvas);
   const pointer = { x: -1e4, y: -1e4 };
   const make = (anywhere) => ({
@@ -47,7 +47,7 @@ export function startSnowfall(canvas, { density = 1 } = {}) {
     push: 0,
     o: 0.35 + Math.random() * 0.55,
   });
-  const count = () => Math.min(220, Math.round((width * height) / 7000 * density));
+  const count = () => Math.min(max, Math.round((width * height) / 7000 * density));
   let flakes = Array.from({ length: count() }, () => make(true));
 
   const draw = () => {
@@ -70,7 +70,7 @@ export function startSnowfall(canvas, { density = 1 } = {}) {
     pointer.y = e.clientY - b.top;
   };
   const leave = () => { pointer.x = pointer.y = -1e4; };
-  const host = canvas.parentElement;
+  const host = track === "window" ? window : canvas.parentElement;
   host.addEventListener("pointermove", move);
   host.addEventListener("pointerdown", move);
   host.addEventListener("pointerleave", leave);
@@ -98,18 +98,27 @@ export function startSnowfall(canvas, { density = 1 } = {}) {
 }
 
 // A wordmark drawn on canvas; snow falls on it and settles on the top edge of each letter.
-export function startSnowCap(canvas, { text = "Hakku", color = "#9fc4e4", snow = "#ffffff", maxPile = 7 } = {}) {
-  let ctx, width, height, surface, pile, fontPx, flakes = [];
+export function startSnowCap(canvas, { text = "Hakku", color = "#9fc4e4", snow = "#ffffff", maxPile, spawn = 1, autoWidth = false } = {}) {
+  let ctx, width, height, surface, pile, fontPx, cap, flakes = [];
+  const font = () => `800 ${fontPx}px "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", system-ui, sans-serif`;
 
   const layout = () => {
+    if (autoWidth) {  // size the canvas to the word, so any language's name fits
+      const h = canvas.getBoundingClientRect().height;
+      const m = document.createElement("canvas").getContext("2d");
+      fontPx = Math.round(h * 0.72);
+      m.font = font();
+      canvas.style.width = `${Math.ceil(m.measureText(text).width + 6)}px`;
+    }
     ({ ctx, width, height } = fitCanvas(canvas));
     fontPx = Math.round(height * 0.72);
+    cap = maxPile ?? Math.max(2, height * 0.05);
     // Find the top edge of the letters, column by column, from an offscreen render.
     const off = document.createElement("canvas");
     off.width = Math.max(1, Math.round(width));
     off.height = Math.max(1, Math.round(height));
     const o = off.getContext("2d");
-    o.font = `800 ${fontPx}px "Noto Sans", system-ui, sans-serif`;
+    o.font = font();
     o.textBaseline = "alphabetic";
     o.fillText(text, 0, height * 0.88);
     const img = o.getImageData(0, 0, off.width, off.height).data;
@@ -122,7 +131,7 @@ export function startSnowCap(canvas, { text = "Hakku", color = "#9fc4e4", snow =
     pile = new Float32Array(off.width);
     // Start with a light dusting so the caps show at once; under reduced motion, a settled layer.
     const start = reducedMotion() ? 0.6 : 0.3;
-    for (let x = 0; x < pile.length; x++) if (surface[x] !== Infinity) pile[x] = maxPile * start * (0.7 + 0.3 * Math.sin(x / 9));
+    for (let x = 0; x < pile.length; x++) if (surface[x] !== Infinity) pile[x] = cap * start * (0.7 + 0.3 * Math.sin(x / 9));
     settle(4);
   };
 
@@ -141,7 +150,7 @@ export function startSnowCap(canvas, { text = "Hakku", color = "#9fc4e4", snow =
 
   const draw = () => {
     ctx.clearRect(0, 0, width, height);
-    ctx.font = `800 ${fontPx}px "Noto Sans", system-ui, sans-serif`;
+    ctx.font = font();
     ctx.textBaseline = "alphabetic";
     const g = ctx.createLinearGradient(0, height * 0.2, 0, height * 0.9);
     g.addColorStop(0, "#d8ebf8"); g.addColorStop(1, color);
@@ -165,8 +174,8 @@ export function startSnowCap(canvas, { text = "Hakku", color = "#9fc4e4", snow =
   ro.observe(canvas);
 
   const stop = loop(canvas, (dt) => {
-    if (flakes.length < 28 && Math.random() < 0.25) {
-      flakes.push({ x: Math.random() * width, y: -4, r: 1 + Math.random() * 1.6, vy: 26 + Math.random() * 30, ph: Math.random() * 6 });
+    if (flakes.length < 28 * spawn && Math.random() < 0.25 * spawn) {
+      flakes.push({ x: Math.random() * width, y: -4, r: (1 + Math.random() * 1.6) * Math.min(1, height / 100), vy: 26 + Math.random() * 30, ph: Math.random() * 6 });
     }
     for (let i = flakes.length - 1; i >= 0; i--) {
       const f = flakes[i];
@@ -178,7 +187,7 @@ export function startSnowCap(canvas, { text = "Hakku", color = "#9fc4e4", snow =
         for (let k = -2; k <= 2; k++) {  // land as a small mound, never above the cap height
           const j = xi + k;
           if (j >= 0 && j < pile.length && surface[j] !== Infinity && Math.abs(surface[j] - surface[xi]) <= 3) {
-            pile[j] = Math.min(maxPile, pile[j] + f.r * (k === 0 ? 0.5 : 0.22));
+            pile[j] = Math.min(cap, pile[j] + f.r * (k === 0 ? 0.5 : 0.22));
           }
         }
         flakes.splice(i, 1);

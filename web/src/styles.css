@@ -189,7 +189,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   background: var(--card); border-bottom: 1px solid var(--line);
 }
 .cw-top .brand { text-decoration: none; }
-.cw-top .brand span { color: var(--muted); font-weight: 400; font-size: 0.95rem; margin-left: 4px; }
+.cw-top .brand > span:not(.snow-mark) { color: #b9cde0; font-weight: 400; font-size: 0.95rem; margin-left: 4px; }
 .cw-user { color: var(--muted); font-size: 0.9rem; }
 .cw-main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
 .cw-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -341,13 +341,13 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .rv.in { opacity: 1; transform: none; }
 .motto.rv { opacity: 1; transform: none; }
 
-.steps { list-style: none; margin: 0; padding: 0 0 0 4px; position: relative; display: flex; flex-direction: column; gap: 22px; }
-.steps::before {
+.flow-steps { list-style: none; margin: 0; padding: 0 0 0 4px; position: relative; display: flex; flex-direction: column; gap: 22px; }
+.flow-steps::before {
   content: ""; position: absolute; left: 25px; top: 10px; bottom: 10px; width: 2px;
   background: linear-gradient(var(--accent), #5b8db8); transform-origin: top; transform: scaleY(0);
   transition: transform 1.6s cubic-bezier(.4, 0, .2, 1) 0.2s;
 }
-.flow:has(.step.in) .steps::before { transform: scaleY(1); }
+.flow:has(.step.in) .flow-steps::before { transform: scaleY(1); }
 .step { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; position: relative; }
 .step-k {
   width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.85rem;
@@ -407,8 +407,105 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .landing *, .landing *::before, .landing *::after { animation: none !important; transition: none !important; }
   .rv, .motto span { opacity: 1 !important; transform: none !important; }
-  .steps::before { transform: none; }
+  .flow-steps::before { transform: none; }
   .ring-fill { stroke-dashoffset: 28; }
   .ring-hand { transform: rotate(259deg); }
   .hint { display: none; }
+}
+
+
+/* ---------- winter theme for every page ---------- */
+body { background: #0a1424 radial-gradient(120% 60% at 70% 0%, #1d3a5e 0%, #0f2038 45%, #0a1424 100%) fixed; }
+.app { background: var(--bg); box-shadow: 0 0 60px rgba(0, 0, 0, 0.35); }
+
+.winter-top {
+  position: relative; overflow: hidden; isolation: isolate; color: #fff; border-bottom: 0;
+  background: radial-gradient(140% 120% at 80% 0%, #24456d 0%, #16304f 45%, #0a1424 100%);
+  min-height: 64px;
+}
+.winter-top::after {  /* a soft snowdrift along the bottom edge */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 7px; z-index: 1; pointer-events: none;
+  background: radial-gradient(12px 6px at 12px 7px, var(--bg) 98%, transparent) 0 0 / 22px 7px repeat-x;
+  opacity: 0.9;
+}
+.cw .winter-top::after { background-image: radial-gradient(12px 6px at 12px 7px, #eef3f7 98%, transparent); }
+.snow-band { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.winter-top > :not(.snow-band) { position: relative; z-index: 2; }
+.snow-mark { display: inline-flex; vertical-align: middle; }
+.snow-mark canvas { display: block; height: 40px; width: 100px; }
+.winter-top .brand { display: inline-flex; align-items: center; color: #fff; }
+.winter-top .lang-switch { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); color: #fff; backdrop-filter: blur(4px); }
+.winter-top .lang-switch option { color: var(--ink); }
+.winter-top .cw-user { color: #c4d4e3; }
+.winter-top .link { color: #dce9f4; }
+
+/* screens and cards arrive gently */
+.screen > * { animation: rise 0.55s cubic-bezier(.2, .7, .2, 1) both; }
+.screen > :nth-child(2) { animation-delay: 0.05s; }
+.screen > :nth-child(3) { animation-delay: 0.1s; }
+.screen > :nth-child(4) { animation-delay: 0.15s; }
+.screen > :nth-child(5) { animation-delay: 0.2s; }
+.screen > :nth-child(n+6) { animation-delay: 0.25s; }
+.cw { background: linear-gradient(180deg, #eef3f7 0, var(--bg) 420px); }
+.cw .foot { background: var(--bg); }
+.cw-main > *, .cw-grid .col > * { animation: rise 0.55s cubic-bezier(.2, .7, .2, 1) both; }
+.cw-grid .col > :nth-child(2) { animation-delay: 0.08s; }
+.cw-grid .col > :nth-child(3) { animation-delay: 0.16s; }
+.cw-grid .col > :nth-child(n+4) { animation-delay: 0.24s; }
+.cw-grid .col:nth-child(2) > * { animation-delay: 0.12s; }
+.card { box-shadow: 0 1px 2px rgba(10, 20, 36, 0.04), 0 8px 24px rgba(10, 20, 36, 0.05); transition: box-shadow 0.25s, transform 0.25s; }
+.card:hover { box-shadow: 0 2px 4px rgba(10, 20, 36, 0.05), 0 14px 34px rgba(10, 20, 36, 0.09); }
+.table tbody tr { transition: background 0.2s; }
+
+/* buttons and choices respond to touch */
+.primary, .secondary, .big-choice, .chip, .type, .consent, .fact {
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s, background 0.2s;
+}
+.primary { position: relative; overflow: hidden; box-shadow: 0 6px 18px rgba(11, 93, 67, 0.25); }
+.primary::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%); pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+}
+.primary:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(11, 93, 67, 0.32); }
+.primary:not(:disabled):hover::after { animation: shine 0.9s ease; }
+.primary:not(:disabled):active, .secondary:not(:disabled):active, .big-choice:active, .chip:active, .type:active { transform: scale(0.98); }
+.big-choice:hover, .type:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(10, 20, 36, 0.08); }
+.chip.on { animation: pop 0.35s cubic-bezier(.3, 1.6, .5, 1); }
+.consent.on, .fact:focus-within { box-shadow: 0 0 0 4px var(--accent-soft); }
+
+/* progress bar fills as each step is reached */
+.steps > span.on { transform-origin: left; animation: grow 0.6s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* uploads slide in; a sealed file gets a small pop */
+.file { animation: rise 0.45s cubic-bezier(.2, .7, .2, 1) both; }
+.file.sealed .icon { animation: pop 0.5s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* sent: the tick pops and a ring spreads out */
+.done-mark { position: relative; animation: pop 0.6s cubic-bezier(.3, 1.6, .5, 1) both; }
+.done-mark::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--accent);
+  animation: ripple 1.8s ease-out 0.3s 2 both;
+}
+@keyframes ripple { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.1); opacity: 0; } }
+
+/* loading: a turning snowflake instead of a plain ring */
+.spinner {
+  border: 0; width: 40px; height: 40px; border-radius: 0; animation: spin 2.4s linear infinite;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' fill='none' stroke='%230b5d43' stroke-width='1.6' stroke-linecap='round'%3E%3Cg id='a'%3E%3Cpath d='M0-10V10M0-6l-3-3M0-6l3-3M0 6l-3 3M0 6l3 3'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3C/svg%3E");
+}
+
+.status-pill { position: relative; overflow: hidden; }
+.status-pill::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  animation: shine 1.6s ease 0.6s 1 forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen > *, .cw-main > *, .cw-grid .col > *, .file, .done-mark, .done-mark::after, .chip.on,
+  .steps > span.on, .file.sealed .icon, .status-pill::after, .primary::after { animation: none !important; }
+  .primary, .secondary, .big-choice, .chip, .type, .consent, .fact, .card { transition: none !important; }
+  .done-mark::after { display: none; }
+  .spinner { animation: spin 8s linear infinite !important; }
 }
