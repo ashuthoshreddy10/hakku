@@ -11,6 +11,7 @@ const S = {
   en: {
     appName: "Hakku",
     tagline: "Your work was blocked. Your evidence shouldn't be scattered.",
+    season: "Winter brings festive orders, wedding season and late rides home through the fog. A block in these weeks costs work when it counts. Hakku keeps your evidence together and the law's deadlines in view, so the block does not end in silence.",
     chooseLanguage: "Choose your language",
     continue: "Continue",
     back: "Back",
@@ -98,6 +99,7 @@ const S = {
   te: {
     appName: "హక్కు",
     tagline: "మీ పని బ్లాక్ అయింది. మీ ఆధారాలు చెల్లాచెదురుగా ఉండకూడదు.",
+    season: "చలికాలంలో పండుగ ఆర్డర్లు, పెళ్లిళ్ల సీజన్, పొగమంచులో ఆలస్యంగా ఇంటికి వెళ్లడం ఉంటాయి. ఈ వారాల్లో బ్లాక్ అయితే అవసరమైన సమయంలోనే పని పోతుంది. Hakku మీ ఆధారాలను ఒకే చోట ఉంచి, చట్టంలోని గడువులను కనిపించేలా చేస్తుంది, కాబట్టి బ్లాక్ మౌనంగా ముగిసిపోదు.",
     chooseLanguage: "మీ భాష ఎంచుకోండి",
     continue: "కొనసాగించండి",
     back: "వెనక్కి",
@@ -185,6 +187,7 @@ const S = {
   hi: {
     appName: "हक़",
     tagline: "आपका काम ब्लॉक हुआ है। आपके सबूत बिखरे नहीं रहने चाहिए।",
+    season: "सर्दियों में त्योहारों के ऑर्डर, शादियों का मौसम और कोहरे में देर रात घर लौटना होता है। इन हफ़्तों में ब्लॉक होने से काम ठीक उसी समय छिन जाता है जब उसकी ज़रूरत होती है। Hakku आपके सबूत एक जगह रखता है और क़ानून की समय-सीमाएँ सामने रखता है, ताकि ब्लॉक चुपचाप ख़त्म न हो जाए।",
     chooseLanguage: "अपनी भाषा चुनें",
     continue: "आगे बढ़ें",
     back: "वापस",

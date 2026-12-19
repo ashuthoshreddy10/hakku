@@ -8,8 +8,15 @@ deadlines that already run from the block kept in view.
 
 **AI extracts. The rider verifies. Code checks the mechanical rules. A caseworker judges the rest and approves.**
 
-Built for WeMakeDevs Winter Hacks 2026 (AWS). All work in this repository was done after
-2026-12-17 08:00 IST.
+Built for WeMakeDevs Winter Hacks 2026 (AWS) by team AegisLoop. All work in this repository
+was done after 2026-12-17 08:00 IST.
+
+**This winter:** festive orders, wedding season and late rides home through the fog. A rider
+blocked in these weeks loses work when it counts, and the law's deadlines can start running at
+once. Hakku keeps the evidence together and the deadlines in view.
+
+**Live:** https://main.dlk4dr37e4chv.amplifyapp.com · **Replay a synthetic case, no login:**
+https://main.dlk4dr37e4chv.amplifyapp.com/replay
 
 > Not legal advice. Hakku never says a block is illegal. It reports what was or was not
 > found in the material the rider provided, and a caseworker approves every packet.
@@ -22,14 +29,14 @@ Built for WeMakeDevs Winter Hacks 2026 (AWS). All work in this repository was do
 | Rule engine (gates, checks, judgment routing, deadlines) | **Built, tested** (`layers/hakku_core/hakku_rules`) |
 | Working-day calendar | **Built, tested**; bundled 2026/2027 holiday lists are partial and marked unverified |
 | Case status machine (never "Filed" without acknowledgement) | **Built, tested** |
-| Intake: caseworker creates case + rider link, consent and union authorisation, presigned upload, seal on arrival (SHA-256, file-signature check, duplicate detection, Object Lock), submit | **Built, tested against moto**; not yet deployed |
+| Intake: caseworker creates case + rider link, consent and union authorisation, presigned upload, seal on arrival (SHA-256, file-signature check, duplicate detection, Object Lock), submit | **Built, tested; deployed and run live** with a synthetic case |
 | Hash-chained case event log with chain verification | **Built, tested** |
-| SAM stack (DynamoDB, S3 Object Lock + KMS, Cognito, HTTP API, Step Functions, Scheduler) | Written; passes `cfn-lint` and `sam validate --lint`; `sam build` succeeds; **not yet deployed** |
-| Step Functions pipeline: read evidence (Bedrock) + transcribe -> rider confirms -> rules -> packet -> verify -> caseworker approves -> reminders; escalation on any timeout or failure | **Built, tested against moto with Bedrock faked**; not yet run on AWS, and no real model output has been seen |
+| SAM stack (DynamoDB, S3 Object Lock + KMS, Cognito, HTTP API, Step Functions, Scheduler) | **Deployed** to ap-south-1 (stack `hakku-demo`, 69 resources); passes `cfn-lint` and `sam validate --lint` |
+| Step Functions pipeline: read evidence (Bedrock) + transcribe -> rider confirms -> rules -> packet -> verify -> caseworker approves -> reminders; escalation on any timeout or failure | **Built, tested; run live end to end** with a synthetic case: real model output read the notice correctly, the rider confirmed, rules and packet ran, the case paused for the caseworker |
 | Rider fact confirmation, caseworker approval (identity check, judgments, overrides, edited packet re-verified), filing acknowledgement | **Built, tested** |
 | Deterministic English packet + verifier for packet and translation | **Built, tested** |
 | Deadline reminders (EventBridge Scheduler one-time schedules, 2-minute demo reminder on synthetic cases) | **Built, tested** with a fake scheduler |
-| Rider screens (language, consent, questions, upload + voice note, confirm facts) in Telugu, Hindi, English | **Built**; walked end to end in headless Chromium against the local preview; not yet run against the deployed API |
+| Rider screens (language, consent, questions, upload + voice note, confirm facts) in Telugu, Hindi, English | **Built**; walked in headless Chromium; the same API calls were run against the deployed stack |
 | Judges' replay at `/replay` (no login; the synthetic case at three stages, read-only) | **Built**; checked in headless Chromium against a real-mode build |
 | Caseworker console (queue, new case link, evidence, facts, rule result, packet, review, approve, record acknowledgement, event chain) | **Built**; walked in headless Chromium against preview data produced by the real pipeline (`scripts/make_preview_fixture.py`); Cognito sign-in smoke-tested |
 

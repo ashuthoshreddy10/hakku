@@ -123,6 +123,7 @@ function Home() {
       <section className="screen">
         <h1>Hakku</h1>
         <p className="lead">{t("tagline")}</p>
+        <p className="season">{t("season")}</p>
         {isMock ? (
           <>
             <p>This preview runs the rider screens against an in-browser stand-in for the API.</p>

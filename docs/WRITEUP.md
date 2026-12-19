@@ -1,7 +1,22 @@
 # Hakku: a rule-checked case file for blocked gig workers in Telangana
 
-> DRAFT for the WeMakeDevs Winter Hacks 2026 submission. Items marked **TODO** need the team
-> before submitting: measured results, the deployed URLs, the video link and the full AI-tool list.
+> WeMakeDevs Winter Hacks 2026 submission, team AegisLoop. Items marked **TODO** need the team
+> before submitting.
+
+**Live:** https://main.dlk4dr37e4chv.amplifyapp.com · **Judges' replay, no login:**
+https://main.dlk4dr37e4chv.amplifyapp.com/replay
+
+## Who it's for, this winter
+
+Srinu (dramatised) delivers food in Hyderabad. Winter is when he can earn: New Year's Eve
+orders, wedding season, late rides home through the fog. On 31 Dec at 21:40, in the middle of
+the rush, his ID is blocked with one line of text. He does not know whether the platform
+followed the law, or that a legal clock may already be running. His union caseworker can help,
+but only once his screenshots and voice note are gathered, dated and preserved.
+
+Hakku is for that moment: the rider gets one link, in Telugu, Hindi or English, and the
+caseworker gets a rule-checked case file with the deadlines in view, so a block in the season
+that matters most does not end in silence.
 
 ## The problem
 
@@ -62,6 +77,22 @@ in ap-south-1; no cross-Region inference profile is used.
 | Voice notes | Amazon Transcribe batch (te-IN, hi-IN, en-IN) |
 | Deadline reminders | EventBridge Scheduler one-time schedules -> Lambda (-> SES to verified addresses) |
 | Case data and history | DynamoDB single table, hash-chained events written transactionally |
+| Keys, logs, permissions, deployment | AWS KMS, CloudWatch Logs (3-day retention), one least-privilege IAM role per function, AWS SAM / CloudFormation (69 resources) |
+
+## Verified live on AWS (19 to 20 Dec 2026, synthetic data only)
+
+- The stack deployed cleanly (69 resources). The API refuses calls without sign-in (401), and
+  CORS answers only the Amplify origin.
+- A synthetic case ran end to end through the deployed system: rider consent and answers,
+  upload to S3 (sealed with Object Lock), submit, Step Functions, evidence read by Qwen3 VL on
+  Bedrock Mantle from the Lambda's own IAM role (one call, about 2,200 tokens, 3.2 s), rider
+  confirmation, the rule engine, the English packet (verified) and the pause for the caseworker.
+- The live run found a real bug: the model translated the words inside placeholders such as
+  `[Caseworker name]`, so the verifier rejected the Telugu packet (the English one stood, as
+  designed). Placeholders are now sent to the model as codes and restored exactly, with
+  regression tests that reproduce the failure.
+- The caseworker console signs in through Cognito; `/replay` and the rider link pages load in
+  a headless browser with no errors.
 
 ## What is verified, and what is not
 
@@ -79,7 +110,7 @@ in ap-south-1; no cross-Region inference profile is used.
 
 ## Testing and evaluation
 
-- 253 Python tests: the rule engine's mechanics, calendars, the status machine, intake
+- 421 Python tests: the rule engine's mechanics, calendars, the status machine, intake
   security (wrong links, consent before upload, file-signature checks, locked objects), the
   whole pipeline on moto with Bedrock faked, the packet verifier, caseworker approval and
   filing, reminders. Web: unit tests plus headless-browser walkthroughs of every rider and
@@ -90,8 +121,9 @@ in ap-south-1; no cross-Region inference profile is used.
 
 ## Try it
 
-- Replay a synthetic case, no login: **TODO** `<amplify-url>/replay`
-- Rider flow (preview, no backend): run `web/` locally, or **TODO** deployed link
+- Replay a synthetic case, no login: https://main.dlk4dr37e4chv.amplifyapp.com/replay
+- The live app: https://main.dlk4dr37e4chv.amplifyapp.com (riders need a link from a caseworker;
+  the caseworker console at `/cw` needs an account)
 - Code: https://github.com/ashuthoshreddy10/hakku
 - Video: **TODO**
 

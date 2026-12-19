@@ -224,6 +224,51 @@ def test_translation_that_changes_a_date_is_rejected(steps):
     assert steps["store"].items(cid, "DRAFT#te")[0]["status"] == "rejected"
 
 
+def test_model_that_translates_bracket_text_no_longer_breaks_the_translation(steps):
+    """Live regression: the deployed model translated the words inside [Caseworker name] and other
+    placeholders, so the verifier rejected every Telugu packet. Placeholders now reach the model as
+    codes, and the exact English placeholders are put back."""
+    import re
+    sent = []
+
+    def model(text):
+        sent.append(text)
+        return re.sub(r"\[([^\]]+)\]", "[\u0c05\u0c28\u0c41\u0c35\u0c3e\u0c26\u0c02]", text)  # translates bracket text
+    steps["replies"]["translate"] = model
+    cid, *_ = confirmed(steps)
+    steps["rules"].handler({"case_id": cid}, None)
+    steps["draft"].handler({"case_id": cid}, None)
+    assert "[" not in sent[0] and "<<PH_A>>" in sent[0]  # nothing in brackets left to translate
+    out = steps["draft"].verify_handler({"case_id": cid}, None)
+    assert out["verified"] == {"en": True, "te": True}
+    drafts = {d["language"]: d for d in steps["store"].items(cid, "DRAFT#")}
+    en_ph = sorted(set(re.findall(r"\[[^\]\n]{1,80}\]", drafts["en"]["text"])))
+    assert en_ph and sorted(set(re.findall(r"\[[^\]\n]{1,80}\]", drafts["te"]["text"]))) == en_ph
+
+
+def test_translation_that_loses_a_placeholder_code_is_still_rejected(steps):
+    steps["replies"]["translate"] = lambda t: t.replace("<<PH_A>>", "[\u0c2a\u0c47\u0c30\u0c41]")
+    cid, *_ = confirmed(steps)
+    steps["rules"].handler({"case_id": cid}, None)
+    steps["draft"].handler({"case_id": cid}, None)
+    assert steps["draft"].verify_handler({"case_id": cid}, None)["verified"]["te"] is False
+    assert steps["store"].items(cid, "DRAFT#te")[0]["status"] == "rejected"
+
+
+def test_placeholder_masking_round_trip():
+    import draft
+    text = "Name: [Rider's name]. Platform: [Platform name]. Again [Platform name]. See [check citation against G.O.Ms.No.18]."
+    masked, codes = draft.mask_placeholders(text)
+    assert "[" not in masked and "18" not in masked  # numbers inside placeholders are hidden too
+    assert masked.count("<<PH_B>>") == 2 and len(codes) == 3
+    assert draft.unmask_placeholders(masked, codes) == text
+    assert draft.unmask_placeholders(masked.replace("<<PH_A>>", "<< PH_A >>"), codes) == text  # spacing tolerated
+    assert draft.unmask_placeholders("<<PH_Z>>", codes) == "<<PH_Z>>"  # unknown code is left for the verifier
+    many = " ".join(f"[p{i}]" for i in range(30))
+    m2, c2 = draft.mask_placeholders(many)
+    assert len(c2) == 30 and draft.unmask_placeholders(m2, c2) == many
+
+
 def test_draft_passes_its_deadline_and_english_stands_without_time(steps, monkeypatch):
     import time
 
