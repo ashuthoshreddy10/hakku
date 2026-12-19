@@ -1,6 +1,6 @@
 """Pipeline steps: build the complaint packet, translate it, verify both.
 
-The English packet is deterministic (hakku_rules.packet). Bedrock only translates it into
+The English packet is deterministic (hakku_rules.packet). The model only translates it into
 the rider's language; the verifier rejects a translation that changes any date, time,
 number, provision or placeholder. A rejected translation is kept out of the caseworker's
 view as a draft and the English packet stands.
@@ -58,10 +58,13 @@ def handler(event, context):
         try:
             r = bedrock.call_tool(system=system_prompt(lang), content=[{"text": pk["text"]}], tool=TOOL,
                                   models=bedrock.models("DRAFT_MODEL_ID"), max_tokens=4000,
-                                  deadline=deadline)
+                                  deadline=deadline, read_timeout=bedrock.DRAFT_READ_TIMEOUT)
+            text = r["input"].get("translation")
+            if not isinstance(text, str) or not text.strip():
+                raise bedrock.ModelError("the model returned no translation text")
             translated = r["model"]
             puts.append({"item": {"PK": f"CASE#{case_id}", "SK": f"DRAFT#{lang}", "language": lang,
-                                  "text": str(r["input"].get("translation", "")), "source": "translation",
+                                  "text": text, "source": "translation",
                                   "model": r["model"], "translatedFrom": "DRAFT#en", "status": "unverified",
                                   "expiresAt": meta.get("expiresAt")}})
         except Exception as err:  # noqa: BLE001 - English packet stands without a translation

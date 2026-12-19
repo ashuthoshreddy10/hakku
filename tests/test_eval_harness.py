@@ -38,7 +38,10 @@ def test_every_message_is_marked_synthetic_and_uses_a_fictional_app():
 def clean_for(nid, **changes):
     raw = R.fake_from_labels(BY_ID[nid])
     for k, v in changes.items():
-        raw[k] = {"value": v, "quote": "", "confidence": "high"} if k in R.WRAPPED else v
+        if k in ("message_datetime", "effective_datetime"):
+            raw[k] = R.dated(v)
+        else:
+            raw[k] = {"value": v, "quote": "", "confidence": "high"} if k in R.WRAPPED else v
     return X.validate(raw)
 
 

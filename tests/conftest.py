@@ -90,3 +90,21 @@ def srinu():
         "notice_language": c("en"),
         "final_decision_present": c(False),
     }
+
+
+@pytest.fixture
+def mantle(monkeypatch):
+    """Install a fake Bedrock Mantle endpoint (no network, no cost) and fake role credentials.
+    Call it with FakeMantle's arguments; it returns the fake so a test can inspect the requests."""
+    import bedrock
+    from fake_mantle import FakeMantle, FakeSession
+    monkeypatch.setattr(bedrock, "_session", FakeSession())
+    monkeypatch.setattr(bedrock, "_sleep", lambda seconds: None)
+    monkeypatch.setenv("AWS_REGION", "ap-south-1")
+    monkeypatch.delenv("MANTLE_REGION", raising=False)
+
+    def install(*args, **kwargs):
+        fake = FakeMantle(*args, **kwargs)
+        monkeypatch.setattr(bedrock, "_transport", fake)
+        return fake
+    return install

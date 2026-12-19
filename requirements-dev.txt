@@ -1,4 +1,6 @@
 PyYAML==6.0.3
+pypdfium2==5.15.2
+pillow==13.0.0
 pytest>=8
 boto3
 cfn-lint

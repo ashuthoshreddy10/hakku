@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >-
   Hakku: rule-checked case files for blocked Telangana gig workers.
-  Application infrastructure in ap-south-1; Bedrock inference uses APAC cross-Region profiles.
+  Application infrastructure in ap-south-1; model inference uses the in-Region Amazon Bedrock Mantle endpoint.
 
 Parameters:
   Stage:
@@ -23,16 +23,19 @@ Parameters:
     Description: Synthetic data expires after this many days.
   ExtractModelId:
     Type: String
-    Default: apac.amazon.nova-pro-v1:0
-    Description: APAC cross-Region inference profile for reading screenshots. Confirm the exact ID and destination Regions in the Bedrock console.
+    Default: qwen.qwen3-vl-235b-a22b-instruct
+    AllowedPattern: "^[a-z0-9][a-z0-9._:-]*$"
+    Description: Bedrock Mantle model that reads screenshots and PDF pages. It must accept images and forced tool calls.
   FallbackModelId:
     Type: String
-    Default: apac.amazon.nova-lite-v1:0
-    Description: Used when the primary model is throttled, unavailable or not enabled.
+    Default: ""
+    AllowedPattern: "^([a-z0-9][a-z0-9._:-]*)?$"
+    Description: Optional second Bedrock Mantle model, tried only when the primary fails. Leave empty unless it is available and tested for this account.
   DraftModelId:
     Type: String
-    Default: apac.amazon.nova-pro-v1:0
-    Description: Inference profile for translating the English packet.
+    Default: qwen.qwen3-vl-235b-a22b-instruct
+    AllowedPattern: "^[a-z0-9][a-z0-9._:-]*$"
+    Description: Bedrock Mantle model that translates the English packet.
   AppUrl:
     Type: String
     Default: ""
@@ -68,6 +71,7 @@ Globals:
 
 Conditions:
   IsDemo: !Equals [!Ref Stage, demo]
+  HasFallbackModel: !Not [!Equals [!Ref FallbackModelId, ""]]
 
 Resources:
   # ---------------------------------------------------------------- shared code
@@ -369,20 +373,34 @@ Resources:
       Handler: extract.handler
       Timeout: 300   # model calls stop well before this (bedrock.MODEL_BUDGET)
       Environment:
-        Variables: {EXTRACT_MODEL_ID: !Ref ExtractModelId, FALLBACK_MODEL_ID: !Ref FallbackModelId}
+        Variables:
+          EXTRACT_MODEL_ID: !Ref ExtractModelId
+          FALLBACK_MODEL_ID: !Ref FallbackModelId
+          # Bounds on what one evidence file may send to the model (see functions/pipeline/media.py).
+          # A file over these limits is not read automatically; the rider types its facts instead.
+          PDF_MAX_PAGES: "5"
+          PDF_RENDER_DPI: "150"
+          IMAGE_MAX_SIDE: "1600"
+          MODEL_MAX_REQUEST_BYTES: "8388608"
       Policies:
         - S3ReadPolicy: {BucketName: !Ref EvidenceBucket}
         - KMSDecryptPolicy: {KeyId: !Ref EvidenceKey}
         - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
         - Statement:
+            # Bedrock Mantle Chat Completions, in this Region only. CreateInference is authorised on a
+            # Mantle project (the account's default project when the request names none), so the
+            # resource is this account's projects here; the model is pinned with the
+            # bedrock-mantle:Model condition key (IAM Service Authorization Reference, "Amazon Bedrock
+            # Powered by AWS Mantle"). Each ID is also matched as the last part of an ARN.
             - Effect: Allow
-              Action: [bedrock:InvokeModel]
-              Resource:
-                # The APAC cross-Region inference profiles are called from this Region; Bedrock then
-                # runs the Nova model in one of the profile's destination Regions (Mumbai, Singapore,
-                # Sydney, Tokyo, Seoul, Osaka), so the foundation-model ARN allows any Region.
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*
-                - arn:aws:bedrock:*::foundation-model/amazon.nova-*
+              Action: [bedrock-mantle:CreateInference]
+              Resource: !Sub arn:${AWS::Partition}:bedrock-mantle:${AWS::Region}:${AWS::AccountId}:project/*
+              Condition:
+                StringLike:
+                  bedrock-mantle:Model: !If
+                    - HasFallbackModel
+                    - [!Ref ExtractModelId, !Sub "*/${ExtractModelId}", !Ref FallbackModelId, !Sub "*/${FallbackModelId}"]
+                    - [!Ref ExtractModelId, !Sub "*/${ExtractModelId}"]
 
   # Transcribe reads the voice note and writes its JSON with the caller's permissions, into the
   # case's own prefix in the evidence bucket under the same KMS key.
@@ -424,20 +442,22 @@ Resources:
       FunctionName: !Sub hakku-${Stage}-draft
       CodeUri: functions/pipeline/
       Handler: draft.handler
-      Timeout: 300   # model calls stop well before this (bedrock.MODEL_BUDGET)
+      Timeout: 300   # model calls stop well before this (bedrock.budget(DRAFT_READ_TIMEOUT))
       Environment:
         Variables: {DRAFT_MODEL_ID: !Ref DraftModelId, FALLBACK_MODEL_ID: !Ref FallbackModelId}
       Policies:
         - DynamoDBCrudPolicy: {TableName: !Ref CasesTable}
         - Statement:
+            # Same scope as ExtractFunction, pinned to the translation model.
             - Effect: Allow
-              Action: [bedrock:InvokeModel]
-              Resource:
-                # The APAC cross-Region inference profiles are called from this Region; Bedrock then
-                # runs the Nova model in one of the profile's destination Regions (Mumbai, Singapore,
-                # Sydney, Tokyo, Seoul, Osaka), so the foundation-model ARN allows any Region.
-                - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*
-                - arn:aws:bedrock:*::foundation-model/amazon.nova-*
+              Action: [bedrock-mantle:CreateInference]
+              Resource: !Sub arn:${AWS::Partition}:bedrock-mantle:${AWS::Region}:${AWS::AccountId}:project/*
+              Condition:
+                StringLike:
+                  bedrock-mantle:Model: !If
+                    - HasFallbackModel
+                    - [!Ref DraftModelId, !Sub "*/${DraftModelId}", !Ref FallbackModelId, !Sub "*/${FallbackModelId}"]
+                    - [!Ref DraftModelId, !Sub "*/${DraftModelId}"]
 
   VerifyDraftFunction:
     Type: AWS::Serverless::Function

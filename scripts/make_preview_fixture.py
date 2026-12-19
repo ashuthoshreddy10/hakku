@@ -35,10 +35,11 @@ os.environ.update({
 import boto3  # noqa: E402
 from moto import mock_aws  # noqa: E402
 
-# A small valid PNG stands in for the rendered notice (the console shows hashes, not pixels).
+# A small valid PNG (1x1, transparent) stands in for the rendered notice (the console shows
+# hashes, not pixels). It must decode: the extract step checks every image before reading it.
 PNG = bytes.fromhex(
-    "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
-    "1f15c4890000000d4944415478da63f8cfc0f01f0005000201a5d2d2b30000000049454e44ae426082")
+    "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
+    "0000000d49444154789c63f8ffff3f030008fc02fea79aa0a00000000049454e44ae426082")
 F = lambda v, q="", c="high": {"value": v, "quote": q, "confidence": c}  # noqa: E731
 NOTICE = {
     "document_kind": "block_notice", "platform": F("other"), "message_datetime": F("2026-12-31T21:40", "31 Dec, 9:40 PM"),
@@ -77,7 +78,7 @@ class NoSfn:
         pass
 
 
-def fake_call_tool(*, system, content, tool, models, max_tokens=1500, deadline=None):
+def fake_call_tool(*, system, content, tool, models, max_tokens=1500, deadline=None, read_timeout=None):
     if tool["toolSpec"]["name"] == "record_translation":
         raise RuntimeError("preview: no translation model is connected")
     return {"input": NOTICE, "model": "preview-fixed-reading", "usage": {}, "latency_ms": 0}

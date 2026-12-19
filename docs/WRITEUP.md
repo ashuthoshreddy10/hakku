@@ -49,9 +49,8 @@ is intact.
 
 ## Built on AWS (ap-south-1)
 
-Storage and compute are in ap-south-1. Bedrock is called from ap-south-1 through an Asia
-Pacific cross-Region inference profile, so model requests may be served in another Asia Pacific
-Region; nothing is stored there.
+Storage and compute are in ap-south-1. Model requests go to the Amazon Bedrock Mantle endpoint
+in ap-south-1; no cross-Region inference profile is used.
 
 | Need | AWS |
 |---|---|
@@ -59,7 +58,7 @@ Region; nothing is stored there.
 | API | API Gateway HTTP API + Lambda (Python 3.13, arm64), AWS SAM |
 | Case pipeline with two human pauses | Step Functions Standard (`waitForTaskToken`: rider confirms, caseworker approves) |
 | Evidence that cannot be quietly changed | S3 versioning + Object Lock + SSE-KMS; SHA-256 per file; EventBridge seals each upload |
-| Reading screenshots | Amazon Bedrock (Amazon Nova Pro via a cross-Region inference profile; Nova Lite fallback), forced tool call with a strict schema |
+| Reading screenshots and PDFs | Amazon Bedrock Mantle Chat Completions (Qwen3 VL 235B), forced tool call with a strict schema; PDF pages rendered to images in Lambda |
 | Voice notes | Amazon Transcribe batch (te-IN, hi-IN, en-IN) |
 | Deadline reminders | EventBridge Scheduler one-time schedules -> Lambda (-> SES to verified addresses) |
 | Case data and history | DynamoDB single table, hash-chained events written transactionally |
@@ -100,8 +99,9 @@ Region; nothing is stored there.
 
 - **Claude Code (Anthropic)**: wrote most of the code, tests, infrastructure template, the
   evaluation set and these docs, working from the team's research and handoff documents.
-- **Amazon Bedrock models inside the product** (Amazon Nova Pro; Nova Lite fallback):
-  read screenshots into suggested facts and translate the English packet. They make no decisions.
+- **Amazon Bedrock model inside the product** (Qwen3 VL 235B through Bedrock Mantle):
+  reads screenshots and PDF pages into suggested facts and translates the English packet.
+  It makes no decisions.
 - **TODO:** list every other AI tool the team used (research, review, translation checks, video).
 
 Built during the event window (from 17 Dec 2026, 08:00 IST); the commit history shows it.

@@ -1,7 +1,7 @@
 # Deploying Hakku (ap-south-1)
 
 What this deploys: the rider and caseworker APIs, seal-on-arrival with Object Lock, the
-hash-chained event log, and the Step Functions pipeline (Bedrock evidence reading,
+hash-chained event log, and the Step Functions pipeline (Bedrock Mantle evidence reading,
 Transcribe, rider confirmation, rule engine, packet + verifier, caseworker approval,
 EventBridge Scheduler reminders). Nothing in it files a complaint.
 
@@ -13,18 +13,25 @@ EventBridge Scheduler reminders). Nothing in it files a complaint.
   EventBridge Scheduler. Prefer short-lived credentials (IAM Identity Center or
   `aws sts get-session-token`) over long-lived access keys.
 
-- Bedrock model access in ap-south-1 for the models named by the `ExtractModelId`,
-  `FallbackModelId` and `DraftModelId` parameters. Bedrock console -> Model access. The
-  defaults are Amazon Nova (Pro for reading and translating, Lite as fallback) through the
-  Asia Pacific (`apac.`) cross-Region inference profiles. Nova is billed as Amazon Bedrock,
-  so promotional credits cover it; Anthropic models on Bedrock are billed through AWS
-  Marketplace and usually are not covered. **Confirm the exact IDs in the console**
-  (Bedrock -> Cross-Region inference) and pass the real ones as parameter overrides if they
-  differ. If an India (`in.`) profile is offered for the model, prefer it and you may then
-  say "inference stays within India"; with `apac.` requests can be served in other
-  Asia Pacific Regions, so keep the docs' current wording. Without model
-  access the pipeline still runs: files fall back to manual entry by the rider and the
-  English packet stands without a translation.
+- Amazon Bedrock Mantle inference in ap-south-1 for the model named by the `ExtractModelId`
+  and `DraftModelId` parameters (default `qwen.qwen3-vl-235b-a22b-instruct`, called in-Region
+  at `https://bedrock-mantle.ap-south-1.api.aws/v1/chat/completions`). The Lambdas sign each
+  request with SigV4 (service `bedrock-mantle`) using their execution roles; no API key is
+  created or stored. The roles may only call `bedrock-mantle:CreateInference` on this
+  account's Mantle projects in this Region, for the configured model ids
+  (`bedrock-mantle:Model` condition). `FallbackModelId` is empty by default: set it only to a
+  second Mantle model you have tested in this account. Check that your credits cover Bedrock
+  usage of this model before a long run. Without a working model the pipeline still runs:
+  files fall back to manual entry by the rider and the English packet stands without a
+  translation.
+- PDFs are rendered to page images inside the extract Lambda (pypdfium2 and Pillow in the
+  core layer, both permissively licensed). At most `PDF_MAX_PAGES` pages (5) at 150 dpi,
+  longest side 1600 px; a longer, encrypted or damaged PDF is not read and goes to manual
+  entry with the reason. Limits are environment variables on the extract function.
+- Before real (not synthetic) evidence is sent, check Bedrock Mantle's account-level data
+  retention setting for this account (the IAM reference lists it as
+  `bedrock-mantle:GetAccountDataRetention` / `PutAccountDataRetention`). The deployed roles
+  cannot read or change it.
 
 Check you are in the right account:
 
@@ -192,8 +199,8 @@ aws cloudformation delete-stack --stack-name aws-sam-cli-managed-default --regio
 
 **9. Other leftovers (free, optional):** finished Step Functions executions and failed
 Transcribe job records expire on their own; verified SES identities (if you set reminder
-e-mails) can be removed in SES -> Identities; Bedrock model access is a setting, not a
-resource.
+e-mails) can be removed in SES -> Identities; Bedrock Mantle inference creates no resource
+to delete.
 
 **10. Deploy credentials.** Sign out of the browser-based CLI session (`aws logout --profile
 hakku` on CLI versions that have it) or remove the `hakku` profile from `~/.aws/config` and

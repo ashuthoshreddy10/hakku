@@ -1,7 +1,8 @@
-"""Pipeline step: read each sealed screenshot/PDF with Bedrock and store PROPOSED facts.
+"""Pipeline step: read each sealed screenshot/PDF with the vision model and store PROPOSED facts.
 
-Nothing here is used by the rule engine until the rider confirms it. If the model fails
-for a file, that file is marked for manual entry; the rider types the facts instead.
+Nothing here is used by the rule engine until the rider confirms it. If a file cannot be
+prepared (damaged, encrypted, too many pages) or the model fails for it, that file is marked
+for manual entry with the reason; the rider types the facts instead.
 """
 from __future__ import annotations
 
@@ -13,8 +14,7 @@ from hakku_store import extraction as X
 from hakku_store.store import Store, iso, utcnow
 
 import bedrock
-
-IMAGE_FORMATS = {"image/jpeg": "jpeg", "image/png": "png", "image/webp": "webp"}
+import media
 
 _store = None
 _s3 = None
@@ -35,12 +35,21 @@ def s3():
 
 
 def content_for(e: dict, data: bytes) -> list:
-    if e["contentType"] == "application/pdf":
-        block = {"document": {"format": "pdf", "name": "evidence", "source": {"bytes": data}}}
-    else:
-        block = {"image": {"format": IMAGE_FORMATS[e["contentType"]], "source": {"bytes": data}}}
+    """The model input for one sealed file: its image(s), then the rider's label for it.
+    Raises media.MediaError when the file cannot be prepared safely."""
     hint = f"The worker labelled this file as: {e['type'].replace('_', ' ')}."
-    return [block, {"text": hint + " Record what it shows."}]
+    if e["contentType"] == "application/pdf":
+        pages = media.pdf_blocks(data)
+        count = len(pages) // 2
+        return pages + [{"text": f"{hint} It is a PDF of {count} page{'s' if count != 1 else ''}, shown above "
+                                 "in page order. Treat the pages as one document. Record what it shows."}]
+    return media.image_blocks(data, e["contentType"]) + [{"text": hint + " Record what it shows."}]
+
+
+def _manual(case_id: str, e: dict, meta: dict, reason: str) -> dict:
+    return {"item": {"PK": f"CASE#{case_id}", "SK": f"EXTRACTION#{e['evidenceId']}",
+                     "evidenceId": e["evidenceId"], "status": "manual_entry",
+                     "error": reason[:300], "expiresAt": meta.get("expiresAt")}}
 
 
 def handler(event, context):
@@ -58,22 +67,27 @@ def handler(event, context):
         if bedrock.time_left(deadline) < bedrock.MODEL_BUDGET:
             # Out of time for another model call: the rider types this file's facts instead.
             failed.append(e["evidenceId"])
-            puts.append({"item": {"PK": f"CASE#{case_id}", "SK": f"EXTRACTION#{e['evidenceId']}",
-                                  "evidenceId": e["evidenceId"], "status": "manual_entry",
-                                  "error": "not read: time limit for this step reached",
-                                  "expiresAt": meta.get("expiresAt")}})
+            puts.append(_manual(case_id, e, meta, "not read: time limit for this step reached"))
             continue
         obj = s3().get_object(Bucket=bucket, Key=e["s3Key"], VersionId=e["versionId"])
         data = obj["Body"].read()
         try:
-            r = bedrock.call_tool(system=X.SYSTEM, content=content_for(e, data), tool=X.TOOL,
+            content = content_for(e, data)
+        except media.MediaError as err:
+            failed.append(e["evidenceId"])
+            puts.append(_manual(case_id, e, meta, f"not read automatically: {err}"))
+            continue
+        finally:
+            del data
+        try:
+            r = bedrock.call_tool(system=X.SYSTEM, content=content, tool=X.TOOL,
                                   models=bedrock.models("EXTRACT_MODEL_ID"), deadline=deadline)
         except Exception as err:  # noqa: BLE001 - any model failure falls back to manual entry
             failed.append(e["evidenceId"])
-            puts.append({"item": {"PK": f"CASE#{case_id}", "SK": f"EXTRACTION#{e['evidenceId']}",
-                                  "evidenceId": e["evidenceId"], "status": "manual_entry",
-                                  "error": str(err)[:300], "expiresAt": meta.get("expiresAt")}})
+            puts.append(_manual(case_id, e, meta, str(err)))
             continue
+        finally:
+            del content
         clean = X.validate(r["input"])
         results.append({"evidence_id": e["evidenceId"], "type": e["type"], "extraction": clean})
         puts.append({"item": {"PK": f"CASE#{case_id}", "SK": f"EXTRACTION#{e['evidenceId']}",
