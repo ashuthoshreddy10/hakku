@@ -15,9 +15,21 @@ REGION = "ap-south-1"
 TABLE = "hakku-test"
 BUCKET = "hakku-evidence-test"
 
-JPEG = b"\xff\xd8\xff\xe0" + b"\x00\x10JFIF" + b"x" * 2000
-JPEG2 = b"\xff\xd8\xff\xe0" + b"\x00\x10JFIF" + b"y" * 3000
-PNG = b"\x89PNG\r\n\x1a\n" + b"p" * 500
+
+
+def _image(fmt: str, colour: str, size=(64, 48)) -> bytes:
+    """A real, decodable image: the extract step checks that evidence decodes before reading it."""
+    import io
+
+    from PIL import Image
+    out = io.BytesIO()
+    Image.new("RGB", size, colour).save(out, fmt)
+    return out.getvalue()
+
+
+JPEG = _image("JPEG", "white")
+JPEG2 = _image("JPEG", "grey", (80, 60))
+PNG = _image("PNG", "white")
 WEBM = b"\x1a\x45\xdf\xa3" + b"a" * 800
 
 

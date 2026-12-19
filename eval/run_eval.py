@@ -1,6 +1,6 @@
-"""Score Bedrock's reading of the evaluation images against their labels.
+"""Score the vision model's reading of the evaluation images against their labels.
 
-    python eval/run_eval.py --model <inference-profile-id> [--fallback <id>] [--region ap-south-1]
+    python eval/run_eval.py --model qwen.qwen3-vl-235b-a22b-instruct [--fallback <id>] [--region ap-south-1] [--profile <local profile>]
     python eval/run_eval.py --dry-run          # check the harness itself: labels in, 100% out
 
 Each image goes through exactly the production path: the same system prompt, tool schema and
@@ -79,14 +79,20 @@ def score(notice: dict, clean: dict) -> dict:
     return {"fields": out, "critical": {k: v for k, v in crit.items() if v}}
 
 
+def dated(value) -> dict:
+    """A date field as a model that read it correctly reports it: a time is only kept by
+    validation when the quote shows it, so the quote carries the date and time read."""
+    return {"value": value, "quote": value.replace("T", " ") if value else "", "confidence": "high"}
+
+
 def fake_from_labels(notice: dict) -> dict:
     """A perfect model answer built from the labels: used by --dry-run to test the harness."""
     exp = notice["expect"]
     w = lambda v: {"value": v, "quote": "", "confidence": "high"}  # noqa: E731
     reason = " ".join(exp["reason_contains"]) if exp.get("reason_contains") else None
     return {"document_kind": exp["document_kind"], "platform": w("other"),
-            "message_datetime": w(exp.get("message_datetime")), "year_shown": exp.get("year_shown", True),
-            "effective_datetime": w(exp.get("effective_datetime")), "action_type": w(exp.get("action_type")),
+            "message_datetime": dated(exp.get("message_datetime")), "year_shown": exp.get("year_shown", True),
+            "effective_datetime": dated(exp.get("effective_datetime")), "action_type": w(exp.get("action_type")),
             "reason_text": w(reason), "claimed_exception": w(exp.get("claimed_exception")),
             "message_language": w(exp.get("message_language")), "is_final_decision": exp.get("is_final_decision"),
             "mentions_earlier_notice": exp.get("mentions_earlier_notice"),
@@ -130,9 +136,10 @@ def report(summary: dict, meta: dict) -> str:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--model")
+    ap.add_argument("--model", help="Bedrock Mantle model id, e.g. qwen.qwen3-vl-235b-a22b-instruct")
     ap.add_argument("--fallback", default="")
     ap.add_argument("--region", default="ap-south-1")
+    ap.add_argument("--profile", help="local AWS CLI profile to sign with (default: the standard credential chain)")
     ap.add_argument("--only", nargs="*", help="notice ids")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--out", default=str(ROOT / "eval/results"))
@@ -145,10 +152,14 @@ def main(argv=None):
 
     call = None
     if not a.dry_run:
+        import os
+
         import boto3
         import bedrock
         from extract import content_for
-        bedrock._client = boto3.client("bedrock-runtime", region_name=a.region)
+        os.environ["MANTLE_REGION"] = a.region
+        # Local runs only: Lambda never names a profile, it signs with its execution role.
+        bedrock._session = boto3.Session(profile_name=a.profile, region_name=a.region)
 
         def call(n):
             data = (ROOT / "eval/images" / f"{n['id']}.png").read_bytes()

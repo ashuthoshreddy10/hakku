@@ -18,12 +18,15 @@ python eval/run_eval.py --dry-run
 ```
 
 ```bash
-python eval/run_eval.py --model <inference-profile-id> --fallback <id> --region ap-south-1
+python eval/run_eval.py --model qwen.qwen3-vl-235b-a22b-instruct --region ap-south-1 --profile hakku
 ```
+
+Each image is one paid Bedrock Mantle request (roughly 2,000 to 3,000 tokens with this schema),
+signed with the named local profile. Use `--only <id> ...` to run a few first.
 
 The run uses the production prompt, tool schema and validation, so it measures what riders
 will see as suggestions. Results go to `results/` as JSON and a Markdown table: per-field and
 per-language accuracy plus the critical failures (wrong dates, a fraud/threat ground recorded
 or missed, an unflagged instruction, contact details surviving masking).
 
-No result has been recorded yet: it needs Bedrock model access in the AWS account.
+No result has been recorded yet.

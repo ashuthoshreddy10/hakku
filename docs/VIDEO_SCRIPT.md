@@ -27,5 +27,5 @@ English narration. Srinu speaks Telugu with English subtitles. Every case is syn
 ## Never say
 
 "illegal", "violation", "the platform broke the law", "the union uses Hakku", "December
-spike", or "everything runs in Mumbai" (say: storage and compute in ap-south-1; Bedrock uses
-an Asia Pacific inference profile, unless an India `in.` profile is confirmed).
+spike", or "everything runs in Mumbai" (say: storage, compute and the Bedrock model endpoint
+are in ap-south-1).

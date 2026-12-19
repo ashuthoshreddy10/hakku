@@ -10,7 +10,8 @@ from test_intake import BUCKET, JPEG, aws, call, consented_case, rider_event, up
 F = lambda v, q="", c="high": {"value": v, "quote": q, "confidence": c}  # noqa: E731
 
 NOTICE = {
-    "document_kind": "block_notice", "platform": F("zomato"), "message_datetime": F("2026-12-31T21:40"),
+    "document_kind": "block_notice", "platform": F("zomato"),
+    "message_datetime": F("2026-12-31T21:40", "31 Dec 2026, 21:40"),
     "year_shown": True, "effective_datetime": F(None), "action_type": F("full_block"),
     "reason_text": F("Multiple customer complaints. Call 9876543210", "Multiple customer complaints"),
     "claimed_exception": F("none"), "message_language": F("en"), "is_final_decision": False,
@@ -43,7 +44,7 @@ def steps(aws, monkeypatch):  # noqa: F811
     monkeypatch.setattr(extract, "_s3", None)
     replies = {"record_evidence_fields": [NOTICE]}
 
-    def fake_call_tool(*, system, content, tool, models, max_tokens=1500, deadline=None):
+    def fake_call_tool(*, system, content, tool, models, max_tokens=1500, deadline=None, read_timeout=None):
         name = tool["toolSpec"]["name"]
         if name == "record_translation":
             text = next(b["text"] for b in content if "text" in b)
@@ -229,7 +230,7 @@ def test_draft_passes_its_deadline_and_english_stands_without_time(steps, monkey
     import bedrock
     seen = {}
 
-    def out_of_time(*, system, content, tool, models, max_tokens=1500, deadline=None):
+    def out_of_time(*, system, content, tool, models, max_tokens=1500, deadline=None, read_timeout=None):
         seen["left"] = bedrock.time_left(deadline)
         raise bedrock.ModelError("not enough time left to call the model")
 
@@ -247,6 +248,58 @@ def test_draft_passes_its_deadline_and_english_stands_without_time(steps, monkey
     assert out["verified"] == {"en": True}
     drafts = {d["language"]: d for d in steps["store"].items(cid, "DRAFT#")}
     assert drafts["te"]["status"] == "failed" and drafts["en"]["status"] == "verified"
+
+
+import bedrock as _bedrock
+
+REAL_CALL_TOOL = _bedrock.call_tool  # the steps fixture replaces it; these tests use the real client
+
+
+@pytest.mark.parametrize("bad", ["empty", "throttled", "wrong_tool"])
+def test_translation_failure_through_mantle_keeps_the_english_packet(steps, mantle, monkeypatch, bad):
+    import bedrock
+    from fake_mantle import error, reply
+    monkeypatch.setattr(bedrock, "call_tool", REAL_CALL_TOOL)
+    monkeypatch.setenv("DRAFT_MODEL_ID", "qwen.qwen3-vl-235b-a22b-instruct")
+    monkeypatch.setenv("FALLBACK_MODEL_ID", "")
+    answer = {"empty": reply("record_translation", {"translation": "  "}),
+              "throttled": error(429, "ThrottlingException", "slow down", {"Retry-After": "0"}),
+              "wrong_tool": reply("record_evidence_fields", {"translation": "x"})}[bad]
+    fake = mantle([answer, answer])
+    cid, *_ = confirmed(steps)
+    steps["rules"].handler({"case_id": cid}, None)
+    steps["draft"].handler({"case_id": cid}, None)
+    body = fake.calls[0]["body"]
+    assert body["tool_choice"] == {"type": "function", "function": {"name": "record_translation"}}
+    assert body["max_tokens"] == 4000 and fake.calls[0]["timeouts"][1] == bedrock.DRAFT_READ_TIMEOUT
+    out = steps["draft"].verify_handler({"case_id": cid}, None)
+    drafts = {d["language"]: d for d in steps["store"].items(cid, "DRAFT#")}
+    assert out["verified"] == {"en": True}
+    assert drafts["te"]["status"] == "failed" and drafts["te"]["text"] == "" and drafts["en"]["status"] == "verified"
+
+
+def test_translation_through_mantle_is_stored_and_verified(steps, mantle, monkeypatch):
+    import bedrock
+    from fake_mantle import FakeMantle, reply
+    monkeypatch.setattr(bedrock, "call_tool", REAL_CALL_TOOL)
+    monkeypatch.setenv("DRAFT_MODEL_ID", "qwen.qwen3-vl-235b-a22b-instruct")
+    monkeypatch.setenv("FALLBACK_MODEL_ID", "")
+    mantle([])
+
+    class Echo(FakeMantle):  # "translates" by returning the English text unchanged
+        def __call__(self, url, headers, body, connect_timeout, read_timeout):
+            import json
+            req = json.loads(body)
+            self.calls.append({"body": req})
+            return reply("record_translation", {"translation": req["messages"][1]["content"][0]["text"]})
+
+    monkeypatch.setattr(bedrock, "_transport", Echo())
+    cid, *_ = confirmed(steps)
+    steps["rules"].handler({"case_id": cid}, None)
+    steps["draft"].handler({"case_id": cid}, None)
+    assert steps["draft"].verify_handler({"case_id": cid}, None)["verified"] == {"en": True, "te": True}
+    te = steps["store"].items(cid, "DRAFT#te")[0]
+    assert te["model"] == "qwen.qwen3-vl-235b-a22b-instruct" and te["source"] == "translation"
 
 
 def test_caseworker_pause_after_confirmation(steps):

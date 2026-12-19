@@ -91,16 +91,15 @@ A banned-words test scans all wording, the rule pack and engine output for "ille
 | API | API Gateway HTTP API + Lambda (Python 3.13, SAM); route throttling |
 | Pipeline | Step Functions Standard with two `waitForTaskToken` pauses (rider confirms, caseworker approves) |
 | Evidence | S3 versioning + Object Lock + SSE-KMS; SHA-256 per file. A hash proves integrity since upload, not authenticity |
-| Reading screenshots | Bedrock: Amazon Nova Pro via a cross-Region inference profile, Nova Lite fallback |
+| Reading screenshots and PDFs | Amazon Bedrock Mantle (Chat Completions, SigV4): Qwen3 VL 235B, forced tool call; PDF pages rendered to images in Lambda (pypdfium2) |
 | Voice | Transcribe batch te-IN / hi-IN (Urdu has no locale: via hi-IN, flagged low confidence) |
 | Rule engine | Lambda + YAML rule pack (this repo) |
 | Reminders | EventBridge Scheduler one-time schedules -> Lambda -> SES (verified addresses only) |
 | Data | DynamoDB single table: `CASE#id` / `META`, `EVIDENCE#`, `PROPOSAL#`, `FACT#`, `EXTRACTION#`, `TRANSCRIPT#`, `RULES#latest`, `DRAFT#lang`, `REVIEW`, `FILING`, `EVENT#000001`... |
 
-Storage and compute run in ap-south-1. Bedrock is called from ap-south-1 through a
-cross-Region inference profile (Asia Pacific by default, which can serve requests in other
-Asia Pacific Regions; an India `in.` profile, where offered for the model, keeps inference
-within India).
+Storage and compute run in ap-south-1. Model requests go to the Amazon Bedrock Mantle endpoint
+in ap-south-1 (`bedrock-mantle.ap-south-1.api.aws`), signed with the Lambda's own role; no
+cross-Region inference profile is used.
 
 ### Deploy
 

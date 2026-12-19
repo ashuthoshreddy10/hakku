@@ -1,1 +1,5 @@
 PyYAML==6.0.3
+# Extract step only (imported lazily): PDF page rendering and image checks.
+# pypdfium2: BSD-3-Clause / Apache-2.0 (PDFium: BSD-3-Clause). Pillow: MIT-CMU.
+pypdfium2==5.15.2
+pillow==13.0.0

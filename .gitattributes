@@ -1,0 +1,2 @@
+# Byte-exact test fixtures: never convert line endings (a PDF cross-reference table counts bytes).
+*.pdf binary

@@ -1,5 +1,5 @@
 """Static checks on template.yaml and the state machine: log groups (C1), model-call timeouts and
-retries (W1), and Bedrock permissions (S1). No AWS calls."""
+retries (W1), Bedrock Mantle permissions and model defaults, media limits. No AWS calls."""
 import json
 from pathlib import Path
 
@@ -69,19 +69,65 @@ def test_model_steps_are_not_rerun_after_their_code_has_started(state):
     assert s["Catch"]  # failures still go to manual entry / the caseworker queue
 
 
-def test_bedrock_permissions_are_nova_and_profiles_only():
-    for name in ("ExtractFunction", "DraftFunction"):
-        stmts = [st for p in FUNCTIONS[name]["Properties"]["Policies"] if isinstance(p, dict)
-                 for st in p.get("Statement", [])]
-        bedrock = [st for st in stmts if "bedrock:InvokeModel" in st["Action"]]
-        assert len(bedrock) == 1
-        res = json.dumps(bedrock[0]["Resource"])
-        assert "anthropic" not in res
-        assert "foundation-model/amazon.nova-*" in res and "inference-profile/*" in res
+MODEL = "qwen.qwen3-vl-235b-a22b-instruct"
+MODEL_PARAM = {"ExtractFunction": "ExtractModelId", "DraftFunction": "DraftModelId"}
 
 
-def test_model_ids_are_unchanged():
+def _statements(fn):
+    return [st for p in FUNCTIONS[fn]["Properties"]["Policies"] if isinstance(p, dict)
+            for st in p.get("Statement", [])]
+
+
+@pytest.mark.parametrize("name", ["ExtractFunction", "DraftFunction"])
+def test_model_permission_is_mantle_create_inference_pinned_to_the_configured_model(name):
+    stmts = [st for st in _statements(name) if any("bedrock" in a for a in st["Action"])]
+    assert len(stmts) == 1
+    st = stmts[0]
+    assert st["Effect"] == "Allow" and st["Action"] == ["bedrock-mantle:CreateInference"]
+    # this account's Mantle projects in this Region; never "*", never another account or Region
+    assert st["Resource"] == {"Sub": "arn:${AWS::Partition}:bedrock-mantle:${AWS::Region}:${AWS::AccountId}:project/*"}
+    cond = st["Condition"]["StringLike"]["bedrock-mantle:Model"]["If"]
+    param = MODEL_PARAM[name]
+    assert cond[0] == "HasFallbackModel"
+    suffix = {"Sub": "*/${" + param + "}"}
+    assert cond[1] == [{"Ref": param}, suffix, {"Ref": "FallbackModelId"}, {"Sub": "*/${FallbackModelId}"}]
+    assert cond[2] == [{"Ref": param}, suffix]
+
+
+def test_no_bedrock_runtime_or_broad_model_permissions_remain():
+    text = json.dumps(RES)
+    assert "bedrock:InvokeModel" not in text and "inference-profile" not in text
+    assert "foundation-model" not in text and "anthropic" not in text and "nova" not in text
+    for name in FUNCTIONS:
+        for st in _statements(name):
+            assert not any(a in ("*", "bedrock-mantle:*", "bedrock:*") for a in st["Action"]), name
+    others = [n for n in FUNCTIONS if n not in MODEL_PARAM]
+    assert all("bedrock" not in json.dumps(FUNCTIONS[n]["Properties"].get("Policies", [])) for n in others)
+
+
+def test_model_defaults_are_the_verified_mantle_model_with_no_assumed_fallback():
     p = TEMPLATE["Parameters"]
-    assert p["ExtractModelId"]["Default"] == "apac.amazon.nova-pro-v1:0"
-    assert p["DraftModelId"]["Default"] == "apac.amazon.nova-pro-v1:0"
-    assert p["FallbackModelId"]["Default"] == "apac.amazon.nova-lite-v1:0"
+    assert p["ExtractModelId"]["Default"] == MODEL and p["DraftModelId"]["Default"] == MODEL
+    assert p["FallbackModelId"]["Default"] == ""  # only tried when explicitly configured
+    assert TEMPLATE["Conditions"]["HasFallbackModel"] == {"Not": [{"Equals": [{"Ref": "FallbackModelId"}, ""]}]}
+    import re
+    for k in ("ExtractModelId", "DraftModelId", "FallbackModelId"):
+        pattern = p[k]["AllowedPattern"]
+        assert re.fullmatch(pattern, MODEL) and not re.fullmatch(pattern, 'x" , "*') and not re.fullmatch(pattern, "*")
+    assert re.fullmatch(p["FallbackModelId"]["AllowedPattern"], "")
+    assert "nova" not in json.dumps(p).lower() and "apac" not in json.dumps(p).lower()
+
+
+def test_extract_media_limits_are_configured_and_within_code_bounds():
+    env = FUNCTIONS["ExtractFunction"]["Properties"]["Environment"]["Variables"]
+    assert env["EXTRACT_MODEL_ID"] == {"Ref": "ExtractModelId"} and env["FALLBACK_MODEL_ID"] == {"Ref": "FallbackModelId"}
+    assert int(env["PDF_MAX_PAGES"]) == 5 and int(env["PDF_RENDER_DPI"]) == 150
+    assert int(env["IMAGE_MAX_SIDE"]) == 1600 and int(env["MODEL_MAX_REQUEST_BYTES"]) == 8 * 1024 * 1024
+
+
+def test_core_layer_packages_the_pdf_and_image_libraries():
+    reqs = (ROOT / "layers/hakku_core/requirements.txt").read_text().split()
+    assert "pypdfium2==5.15.2" in reqs and "pillow==13.0.0" in reqs and "PyYAML==6.0.3" in reqs
+    assert not any(r.lower().startswith(("pymupdf", "fitz")) for r in reqs)  # AGPL: not used
+    assert RES["CoreLayer"]["Metadata"]["BuildMethod"] == "python3.13"
+    assert RES["CoreLayer"]["Properties"]["CompatibleArchitectures"] == ["arm64"]

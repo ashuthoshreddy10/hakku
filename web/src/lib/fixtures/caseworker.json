@@ -1,45 +1,46 @@
 {
  "generated_by": "scripts/make_preview_fixture.py",
- "case_id": "c_0994f572b3e849d79dde",
+ "case_id": "c_c2e92c12b3a048ac849f",
  "review": {
   "case": {
    "status": "waiting_for_caseworker_review",
    "synthetic": true,
    "label": "Srinu (dramatised)",
    "createdBy": "caseworker:preview-caseworker",
-   "linkExpiresAt": "2026-12-21T11:41:31.990361Z",
-   "expiresAt": 1798198891,
-   "caseId": "c_0994f572b3e849d79dde",
-   "createdAt": "2026-12-18T11:41:31.990361Z",
-   "updatedAt": "2026-12-18T11:41:32.455522Z",
-   "eventSeq": 13,
-   "lastEventHash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309",
-   "consentAt": "2026-12-18T11:41:32.005527Z",
-   "unionAuthorisationAt": "2026-12-18T11:41:32.005527Z",
+   "linkExpiresAt": "2026-12-22T16:40:55.326695Z",
+   "expiresAt": 1798303255,
+   "caseId": "c_c2e92c12b3a048ac849f",
+   "createdAt": "2026-12-19T16:40:55.326695Z",
+   "updatedAt": "2026-12-19T16:40:55.700692Z",
+   "eventSeq": 14,
+   "lastEventHash": "bbe8fbcb21e8f5dfd43c0736e87a021963dd72fc2be41577bcc1682db8b9cfd1",
+   "consentAt": "2026-12-19T16:40:55.337656Z",
+   "unionAuthorisationAt": "2026-12-19T16:40:55.337656Z",
    "consentVersion": "consent-v1",
    "language": "te",
    "riderLanguages": [
     "te"
    ],
-   "submittedAt": "2026-12-18T11:41:32.111578Z",
+   "submittedAt": "2026-12-19T16:40:55.419005Z",
+   "pipelineStartedAt": "2026-12-19T16:40:55.424791Z",
    "pausedFor": "caseworker_approval",
-   "pausedAt": "2026-12-18T11:41:32.451263Z",
-   "riderConfirmedAt": "2026-12-18T11:41:32.216209Z",
-   "rulesDigest": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+   "pausedAt": "2026-12-19T16:40:55.697148Z",
+   "riderConfirmedAt": "2026-12-19T16:40:55.512696Z",
+   "rulesDigest": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e",
    "nextDeadline": "2027-01-08"
   },
   "status_label": "Waiting for caseworker review",
   "evidence": [
    {
-    "evidenceId": "ev_6919d16e50c3",
+    "evidenceId": "ev_2b4aabb4fc79",
     "type": "block_notice",
     "contentType": "image/png",
     "state": "sealed",
-    "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+    "sha256": "e497ca2f599a68685b917011c3b77b12b5d5da7fc2b6dcbd43d49517cf409706",
     "size": 70,
-    "sealedAt": "2026-12-18T11:41:32.088429Z",
+    "sealedAt": "2026-12-19T16:40:55.405630Z",
     "lockMode": "COMPLIANCE",
-    "retainUntil": "2026-12-19T11:41:32.086078Z",
+    "retainUntil": "2026-12-20T16:40:55.403601Z",
     "duplicateOf": null,
     "matchesDeviceHash": null,
     "rejectReason": null,
@@ -53,15 +54,15 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "claimed_exception": {
     "name": "claimed_exception",
     "value": "none",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "none",
     "changedFromProposal": false
    },
@@ -71,15 +72,15 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "effective_datetime": {
     "name": "effective_datetime",
     "value": "2026-12-31T21:45",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "2026-12-31T21:40",
     "changedFromProposal": true
    },
@@ -89,7 +90,7 @@
     "source": "rider_confirmed",
     "sourceEvidenceId": "rider_statement",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": false,
     "changedFromProposal": false
    },
@@ -97,9 +98,9 @@
     "name": "notice_datetime",
     "value": "2026-12-31T21:40",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "2026-12-31T21:40",
     "changedFromProposal": false
    },
@@ -107,9 +108,9 @@
     "name": "notice_language",
     "value": "en",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "en",
     "changedFromProposal": false
    },
@@ -117,9 +118,9 @@
     "name": "notice_present",
     "value": true,
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": true,
     "changedFromProposal": false
    },
@@ -129,15 +130,15 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "reason_text": {
     "name": "reason_text",
     "value": "Your account has been deactivated due to multiple customer complaints.",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "Your account has been deactivated due to multiple customer complaints.",
     "changedFromProposal": false
    },
@@ -147,7 +148,7 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "work_state": {
     "name": "work_state",
@@ -155,22 +156,22 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    }
   },
   "proposals": {
    "claimed_exception": {
     "name": "claimed_exception",
     "value": "none",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "",
-    "confidence": "high",
+    "confidence": "low",
     "alternatives": []
    },
    "effective_datetime": {
     "name": "effective_datetime",
     "value": "2026-12-31T21:40",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "31 Dec, 9:40 PM",
     "confidence": "low",
     "note": "No separate start time shown; assumed the block started when the message came.",
@@ -187,7 +188,7 @@
    "notice_datetime": {
     "name": "notice_datetime",
     "value": "2026-12-31T21:40",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "31 Dec, 9:40 PM",
     "confidence": "low",
     "alternatives": []
@@ -195,7 +196,7 @@
    "notice_language": {
     "name": "notice_language",
     "value": "en",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "",
     "confidence": "high",
     "alternatives": []
@@ -203,7 +204,7 @@
    "notice_present": {
     "name": "notice_present",
     "value": true,
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "",
     "confidence": "high",
     "alternatives": []
@@ -211,7 +212,7 @@
    "reason_text": {
     "name": "reason_text",
     "value": "Your account has been deactivated due to multiple customer complaints.",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "deactivated due to multiple customer complaints",
     "confidence": "high",
     "alternatives": []
@@ -219,7 +220,7 @@
   },
   "extractions": [
    {
-    "evidenceId": "ev_6919d16e50c3",
+    "evidenceId": "ev_2b4aabb4fc79",
     "status": "ok",
     "fields": {
      "document_kind": "block_notice",
@@ -252,7 +253,7 @@
      "claimed_exception": {
       "value": "none",
       "quote": "",
-      "confidence": "high"
+      "confidence": "low"
      },
      "message_language": {
       "value": "en",
@@ -349,7 +350,7 @@
       "rule_pack_version": "0.1.0",
       "detail": "2026-12-31 21:40 IST",
       "source_evidence_ids": [
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79"
       ]
      },
      {
@@ -373,8 +374,8 @@
       "verify_note": "Counted as the calendar-date difference in IST (notice Dec 24, effect Dec 31 = 7 days). A \"clear days\" reading would need 8. Confirm against the G.O. text.",
       "detail": "0 day(s) between notice (2026-12-31 21:40 IST) and block (2026-12-31 21:45 IST).",
       "source_evidence_ids": [
-       "ev_6919d16e50c3",
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79",
+       "ev_2b4aabb4fc79"
       ],
       "interval_days": 0,
       "required_days": 7
@@ -389,7 +390,7 @@
       "rule_pack_version": "0.1.0",
       "detail": "Reasons dated 2026-12-31 21:40 IST.",
       "source_evidence_ids": [
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79"
       ]
      },
      {
@@ -413,7 +414,7 @@
       "rule_pack_version": "0.1.0",
       "overridable": true,
       "source_evidence_ids": [
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79"
       ],
       "notice_language": "en",
       "rider_languages": [
@@ -547,14 +548,14 @@
      "contact": null
     }
    },
-   "sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d"
+   "sha256": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e"
   },
   "drafts": {
    "en": {
     "language": "en",
     "text": "To: [Platform name] grievance redressal / Internal Dispute Resolution Committee\nFrom: [Rider's name], [Partner ID], [Phone number registered with the platform]\nThrough: [Caseworker name], [Union name]\nDate: [Date of filing]\nSubject: Complaint about the blocked ID of a gig worker in Telangana, under the Telangana Platform Based Gig Workers (Registration, Social Security and Welfare) Act, 2026\n\nWhat happened\nOn 31 Dec 2026, 21:40 IST, [Platform name] sent the rider a message stating that their ID was blocked.\nThe restriction took effect on 31 Dec 2026, 21:45 IST.\nThe reason given was: \"Your account has been deactivated due to multiple customer complaints.\"\n\nWhat the material provided shows\nWritten notice of the block (s.14): found in the material the rider provided.\nAt least 7 days between written notice and the block taking effect (s.14): not found in the material the rider provided.\nWritten reasons within 24 hours of an immediate block (Rule 8 (G.O.Ms.No.18)): found in the material the rider provided. [check citation against G.O.Ms.No.18]\nWritten final decision after enquiry (Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\nNotice in a language the rider says they understand (s.12; Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\n\nRequests\n1. If a written notice with reasons was issued under s.14, please provide a copy, with its date.\n2. Please give the rider an opportunity to respond to the reasons, as part of a due enquiry under s.14.\n3. Under s.12, please state whether the decision was made or proposed by an automated system and whether a person reviewed it.\n4. Please acknowledge receipt of this complaint and share its reference number.\n\nPrepared with Hakku from material provided by the rider and reviewed by the caseworker named above. Not legal advice.",
     "source": "template",
-    "rulesSha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+    "rulesSha256": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e",
     "status": "verified",
     "verifier": {
      "ok": true,
@@ -573,19 +574,19 @@
   "events": [
    {
     "seq": 1,
-    "ts": "2026-12-18T11:41:31.990361Z",
+    "ts": "2026-12-19T16:40:55.326695Z",
     "actor": "caseworker:preview-caseworker",
     "action": "case_created",
     "data": {
      "synthetic": true,
      "label": "Srinu (dramatised)"
     },
-    "hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b",
+    "hash": "fc95c68e1c5d83ecfc6bda62e02e165c4d9e1f9f8b6cf6701b90fa01a90bd8cc",
     "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000"
    },
    {
     "seq": 2,
-    "ts": "2026-12-18T11:41:32.008002Z",
+    "ts": "2026-12-19T16:40:55.339534Z",
     "actor": "rider",
     "action": "consent_recorded",
     "data": {
@@ -595,12 +596,12 @@
       "te"
      ]
     },
-    "hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222",
-    "prev_hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b"
+    "hash": "52a689d3ffce02c8d2e3491a16c7127ce5e6918fbefce08a702b7425e5a00aa1",
+    "prev_hash": "fc95c68e1c5d83ecfc6bda62e02e165c4d9e1f9f8b6cf6701b90fa01a90bd8cc"
    },
    {
     "seq": 3,
-    "ts": "2026-12-18T11:41:32.027761Z",
+    "ts": "2026-12-19T16:40:55.354931Z",
     "actor": "rider",
     "action": "answers_recorded",
     "data": {
@@ -610,58 +611,69 @@
      "registration_status": "registered",
      "work_state": "TG"
     },
-    "hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854",
-    "prev_hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222"
+    "hash": "a5df42d80d8a9f95cbcb10a67d3119b3a6e0f45a79e6171de1fdc40b6417dfd1",
+    "prev_hash": "52a689d3ffce02c8d2e3491a16c7127ce5e6918fbefce08a702b7425e5a00aa1"
    },
    {
     "seq": 4,
-    "ts": "2026-12-18T11:41:32.049735Z",
+    "ts": "2026-12-19T16:40:55.372130Z",
     "actor": "rider",
     "action": "upload_requested",
     "data": {
-     "evidence_id": "ev_6919d16e50c3",
+     "evidence_id": "ev_2b4aabb4fc79",
      "type": "block_notice",
      "content_type": "image/png"
     },
-    "hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608",
-    "prev_hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854"
+    "hash": "50422162e309c4e9d1eaf118370fbbccd30ebe6234659ffc0bcf4ff13f6a5448",
+    "prev_hash": "a5df42d80d8a9f95cbcb10a67d3119b3a6e0f45a79e6171de1fdc40b6417dfd1"
    },
    {
     "seq": 5,
-    "ts": "2026-12-18T11:41:32.091867Z",
+    "ts": "2026-12-19T16:40:55.408296Z",
     "actor": "system:seal",
     "action": "evidence_sealed",
     "data": {
-     "evidence_id": "ev_6919d16e50c3",
-     "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+     "evidence_id": "ev_2b4aabb4fc79",
+     "sha256": "e497ca2f599a68685b917011c3b77b12b5d5da7fc2b6dcbd43d49517cf409706",
      "size": 70,
-     "version_id": "837a387d-26a3-47b3-b733-c528eb064509",
+     "version_id": "d29aeb5a-2fe9-414d-bf73-fd4dd6da1bb3",
      "lock_mode": "COMPLIANCE",
      "duplicate_of": null
     },
-    "hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10",
-    "prev_hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608"
+    "hash": "b311adfa5f1a514e78a4b3bdcfd1ff3e3453189fdf5d4da8c7f0798e546a7f0e",
+    "prev_hash": "50422162e309c4e9d1eaf118370fbbccd30ebe6234659ffc0bcf4ff13f6a5448"
    },
    {
     "seq": 6,
-    "ts": "2026-12-18T11:41:32.115619Z",
+    "ts": "2026-12-19T16:40:55.421059Z",
     "actor": "rider",
     "action": "submitted",
     "data": {
      "sealed": 1,
      "pending_at_submit": []
     },
-    "hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc",
-    "prev_hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10"
+    "hash": "493dc23596982bfa667c43006b63b6f2755cbbaf3c4d766c90e6f37057aeef37",
+    "prev_hash": "b311adfa5f1a514e78a4b3bdcfd1ff3e3453189fdf5d4da8c7f0798e546a7f0e"
    },
    {
     "seq": 7,
-    "ts": "2026-12-18T11:41:32.175654Z",
+    "ts": "2026-12-19T16:40:55.426971Z",
+    "actor": "system:rider_api",
+    "action": "pipeline_started",
+    "data": {
+     "already_existed": false
+    },
+    "hash": "da497f1b459e620e11b03f68c37fc9cf4575e477715bf43854cb322d7bb725d9",
+    "prev_hash": "493dc23596982bfa667c43006b63b6f2755cbbaf3c4d766c90e6f37057aeef37"
+   },
+   {
+    "seq": 8,
+    "ts": "2026-12-19T16:40:55.476917Z",
     "actor": "system:extract",
     "action": "evidence_read",
     "data": {
      "read": [
-      "ev_6919d16e50c3"
+      "ev_2b4aabb4fc79"
      ],
      "manual_entry": [],
      "proposed": [
@@ -675,31 +687,31 @@
      ],
      "instructions_in_evidence": []
     },
-    "hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427",
-    "prev_hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc"
-   },
-   {
-    "seq": 8,
-    "ts": "2026-12-18T11:41:32.195069Z",
-    "actor": "system:pipeline",
-    "action": "paused_for_rider_confirmation",
-    "data": {},
-    "hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6",
-    "prev_hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427"
+    "hash": "ff3b336c8958e5b4ffd9f71d899d9b7b186daa987729f58b8985092d6a81ebf1",
+    "prev_hash": "da497f1b459e620e11b03f68c37fc9cf4575e477715bf43854cb322d7bb725d9"
    },
    {
     "seq": 9,
-    "ts": "2026-12-18T11:41:32.219277Z",
+    "ts": "2026-12-19T16:40:55.491853Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_rider_confirmation",
+    "data": {},
+    "hash": "80800d81d9608fd15d623e4d6d785d83367198c44ed188c0a6e34276e7e1bd50",
+    "prev_hash": "ff3b336c8958e5b4ffd9f71d899d9b7b186daa987729f58b8985092d6a81ebf1"
+   },
+   {
+    "seq": 10,
+    "ts": "2026-12-19T16:40:55.516219Z",
     "actor": "rider",
     "action": "facts_confirmed",
     "data": {
      "claimed_exception": {
       "value": "none",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "effective_datetime": {
       "value": "2026-12-31T21:45",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "final_decision_present": {
       "value": false,
@@ -707,27 +719,27 @@
      },
      "notice_datetime": {
       "value": "2026-12-31T21:40",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "notice_language": {
       "value": "en",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "notice_present": {
       "value": true,
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "reason_text": {
       "value": "Your account has been deactivated due to multiple customer complaints.",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      }
     },
-    "hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1",
-    "prev_hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6"
+    "hash": "328d9632cba3a9cbad2bb071f41ecec609a1c886eef87c89f15a5fd794e07092",
+    "prev_hash": "80800d81d9608fd15d623e4d6d785d83367198c44ed188c0a6e34276e7e1bd50"
    },
    {
-    "seq": 10,
-    "ts": "2026-12-18T11:41:32.307136Z",
+    "seq": 11,
+    "ts": "2026-12-19T16:40:55.579445Z",
     "actor": "system:rules",
     "action": "rules_evaluated",
     "data": {
@@ -736,7 +748,7 @@
       "version": "0.1.0"
      },
      "applies": true,
-     "result_sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+     "result_sha256": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e",
      "not_found": [
       "seven_day_notice",
       "final_written_decision",
@@ -744,12 +756,12 @@
      ],
      "next_deadline": "2027-01-08"
     },
-    "hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517",
-    "prev_hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1"
+    "hash": "637c2585259d16047694f27efd81047e80b8cf9dbe3e7632ba3614e80acaccc4",
+    "prev_hash": "328d9632cba3a9cbad2bb071f41ecec609a1c886eef87c89f15a5fd794e07092"
    },
    {
-    "seq": 11,
-    "ts": "2026-12-18T11:41:32.375924Z",
+    "seq": 12,
+    "ts": "2026-12-19T16:40:55.635521Z",
     "actor": "system:draft",
     "action": "draft_prepared",
     "data": {
@@ -759,12 +771,12 @@
      ],
      "translation_model": null
     },
-    "hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19",
-    "prev_hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517"
+    "hash": "84028da89171dbfd352d9bae4702e7bca66d8651b86c9e5ed28c08c79b2b9ec5",
+    "prev_hash": "637c2585259d16047694f27efd81047e80b8cf9dbe3e7632ba3614e80acaccc4"
    },
    {
-    "seq": 12,
-    "ts": "2026-12-18T11:41:32.436947Z",
+    "seq": 13,
+    "ts": "2026-12-19T16:40:55.686939Z",
     "actor": "system:verifier",
     "action": "drafts_verified",
     "data": {
@@ -773,23 +785,23 @@
       "problems": []
      }
     },
-    "hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664",
-    "prev_hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19"
+    "hash": "66a8f9b10a0f79629497cb9109110717efd77d00bbad8231fb33232a7bdba5ea",
+    "prev_hash": "84028da89171dbfd352d9bae4702e7bca66d8651b86c9e5ed28c08c79b2b9ec5"
    },
    {
-    "seq": 13,
-    "ts": "2026-12-18T11:41:32.455522Z",
+    "seq": 14,
+    "ts": "2026-12-19T16:40:55.700692Z",
     "actor": "system:pipeline",
     "action": "paused_for_caseworker_approval",
     "data": {},
-    "hash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309",
-    "prev_hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664"
+    "hash": "bbe8fbcb21e8f5dfd43c0736e87a021963dd72fc2be41577bcc1682db8b9cfd1",
+    "prev_hash": "66a8f9b10a0f79629497cb9109110717efd77d00bbad8231fb33232a7bdba5ea"
    }
   ],
   "chain": {
    "ok": true,
    "broken_at": null,
-   "count": 13
+   "count": 14
   }
  },
  "approve_example": {
@@ -816,43 +828,44 @@
    "synthetic": true,
    "label": "Srinu (dramatised)",
    "createdBy": "caseworker:preview-caseworker",
-   "linkExpiresAt": "2026-12-21T11:41:31.990361Z",
-   "expiresAt": 1798198891,
-   "caseId": "c_0994f572b3e849d79dde",
-   "createdAt": "2026-12-18T11:41:31.990361Z",
-   "updatedAt": "2026-12-18T11:41:32.624775Z",
-   "eventSeq": 14,
-   "lastEventHash": "6163c935163d36607d283d3549d85cda617fd1bfe43ee6f86be1872f67310d0b",
-   "consentAt": "2026-12-18T11:41:32.005527Z",
-   "unionAuthorisationAt": "2026-12-18T11:41:32.005527Z",
+   "linkExpiresAt": "2026-12-22T16:40:55.326695Z",
+   "expiresAt": 1798303255,
+   "caseId": "c_c2e92c12b3a048ac849f",
+   "createdAt": "2026-12-19T16:40:55.326695Z",
+   "updatedAt": "2026-12-19T16:40:55.825001Z",
+   "eventSeq": 15,
+   "lastEventHash": "e5fed85efb83ad4bdf9affaadc678905d3dc84556a6b60c777597b5b8aae73db",
+   "consentAt": "2026-12-19T16:40:55.337656Z",
+   "unionAuthorisationAt": "2026-12-19T16:40:55.337656Z",
    "consentVersion": "consent-v1",
    "language": "te",
    "riderLanguages": [
     "te"
    ],
-   "submittedAt": "2026-12-18T11:41:32.111578Z",
+   "submittedAt": "2026-12-19T16:40:55.419005Z",
+   "pipelineStartedAt": "2026-12-19T16:40:55.424791Z",
    "pausedFor": "caseworker_approval",
-   "pausedAt": "2026-12-18T11:41:32.451263Z",
-   "riderConfirmedAt": "2026-12-18T11:41:32.216209Z",
-   "rulesDigest": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+   "pausedAt": "2026-12-19T16:40:55.697148Z",
+   "riderConfirmedAt": "2026-12-19T16:40:55.512696Z",
+   "rulesDigest": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e",
    "nextDeadline": "2027-01-08",
-   "approvedAt": "2026-12-18T11:41:32.620750Z",
+   "approvedAt": "2026-12-19T16:40:55.821689Z",
    "approvedBy": "caseworker:preview-caseworker",
-   "identityVerifiedAt": "2026-12-18T11:41:32.620750Z",
+   "identityVerifiedAt": "2026-12-19T16:40:55.821689Z",
    "identityMethod": "video_call"
   },
   "status_label": "Ready for filing",
   "evidence": [
    {
-    "evidenceId": "ev_6919d16e50c3",
+    "evidenceId": "ev_2b4aabb4fc79",
     "type": "block_notice",
     "contentType": "image/png",
     "state": "sealed",
-    "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+    "sha256": "e497ca2f599a68685b917011c3b77b12b5d5da7fc2b6dcbd43d49517cf409706",
     "size": 70,
-    "sealedAt": "2026-12-18T11:41:32.088429Z",
+    "sealedAt": "2026-12-19T16:40:55.405630Z",
     "lockMode": "COMPLIANCE",
-    "retainUntil": "2026-12-19T11:41:32.086078Z",
+    "retainUntil": "2026-12-20T16:40:55.403601Z",
     "duplicateOf": null,
     "matchesDeviceHash": null,
     "rejectReason": null,
@@ -866,15 +879,15 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "claimed_exception": {
     "name": "claimed_exception",
     "value": "none",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "none",
     "changedFromProposal": false
    },
@@ -884,15 +897,15 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "effective_datetime": {
     "name": "effective_datetime",
     "value": "2026-12-31T21:45",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "2026-12-31T21:40",
     "changedFromProposal": true
    },
@@ -902,7 +915,7 @@
     "source": "rider_confirmed",
     "sourceEvidenceId": "rider_statement",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": false,
     "changedFromProposal": false
    },
@@ -910,9 +923,9 @@
     "name": "notice_datetime",
     "value": "2026-12-31T21:40",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "2026-12-31T21:40",
     "changedFromProposal": false
    },
@@ -920,9 +933,9 @@
     "name": "notice_language",
     "value": "en",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "en",
     "changedFromProposal": false
    },
@@ -930,9 +943,9 @@
     "name": "notice_present",
     "value": true,
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": true,
     "changedFromProposal": false
    },
@@ -942,15 +955,15 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "reason_text": {
     "name": "reason_text",
     "value": "Your account has been deactivated due to multiple customer complaints.",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "Your account has been deactivated due to multiple customer complaints.",
     "changedFromProposal": false
    },
@@ -960,7 +973,7 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "work_state": {
     "name": "work_state",
@@ -968,22 +981,22 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    }
   },
   "proposals": {
    "claimed_exception": {
     "name": "claimed_exception",
     "value": "none",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "",
-    "confidence": "high",
+    "confidence": "low",
     "alternatives": []
    },
    "effective_datetime": {
     "name": "effective_datetime",
     "value": "2026-12-31T21:40",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "31 Dec, 9:40 PM",
     "confidence": "low",
     "note": "No separate start time shown; assumed the block started when the message came.",
@@ -1000,7 +1013,7 @@
    "notice_datetime": {
     "name": "notice_datetime",
     "value": "2026-12-31T21:40",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "31 Dec, 9:40 PM",
     "confidence": "low",
     "alternatives": []
@@ -1008,7 +1021,7 @@
    "notice_language": {
     "name": "notice_language",
     "value": "en",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "",
     "confidence": "high",
     "alternatives": []
@@ -1016,7 +1029,7 @@
    "notice_present": {
     "name": "notice_present",
     "value": true,
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "",
     "confidence": "high",
     "alternatives": []
@@ -1024,7 +1037,7 @@
    "reason_text": {
     "name": "reason_text",
     "value": "Your account has been deactivated due to multiple customer complaints.",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "deactivated due to multiple customer complaints",
     "confidence": "high",
     "alternatives": []
@@ -1032,7 +1045,7 @@
   },
   "extractions": [
    {
-    "evidenceId": "ev_6919d16e50c3",
+    "evidenceId": "ev_2b4aabb4fc79",
     "status": "ok",
     "fields": {
      "document_kind": "block_notice",
@@ -1065,7 +1078,7 @@
      "claimed_exception": {
       "value": "none",
       "quote": "",
-      "confidence": "high"
+      "confidence": "low"
      },
      "message_language": {
       "value": "en",
@@ -1162,7 +1175,7 @@
       "rule_pack_version": "0.1.0",
       "detail": "2026-12-31 21:40 IST",
       "source_evidence_ids": [
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79"
       ]
      },
      {
@@ -1186,8 +1199,8 @@
       "verify_note": "Counted as the calendar-date difference in IST (notice Dec 24, effect Dec 31 = 7 days). A \"clear days\" reading would need 8. Confirm against the G.O. text.",
       "detail": "0 day(s) between notice (2026-12-31 21:40 IST) and block (2026-12-31 21:45 IST).",
       "source_evidence_ids": [
-       "ev_6919d16e50c3",
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79",
+       "ev_2b4aabb4fc79"
       ],
       "interval_days": 0,
       "required_days": 7
@@ -1202,7 +1215,7 @@
       "rule_pack_version": "0.1.0",
       "detail": "Reasons dated 2026-12-31 21:40 IST.",
       "source_evidence_ids": [
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79"
       ]
      },
      {
@@ -1226,7 +1239,7 @@
       "rule_pack_version": "0.1.0",
       "overridable": true,
       "source_evidence_ids": [
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79"
       ],
       "notice_language": "en",
       "rider_languages": [
@@ -1360,14 +1373,14 @@
      "contact": null
     }
    },
-   "sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d"
+   "sha256": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e"
   },
   "drafts": {
    "en": {
     "language": "en",
     "text": "To: [Platform name] grievance redressal / Internal Dispute Resolution Committee\nFrom: [Rider's name], [Partner ID], [Phone number registered with the platform]\nThrough: [Caseworker name], [Union name]\nDate: [Date of filing]\nSubject: Complaint about the blocked ID of a gig worker in Telangana, under the Telangana Platform Based Gig Workers (Registration, Social Security and Welfare) Act, 2026\n\nWhat happened\nOn 31 Dec 2026, 21:40 IST, [Platform name] sent the rider a message stating that their ID was blocked.\nThe restriction took effect on 31 Dec 2026, 21:45 IST.\nThe reason given was: \"Your account has been deactivated due to multiple customer complaints.\"\n\nWhat the material provided shows\nWritten notice of the block (s.14): found in the material the rider provided.\nAt least 7 days between written notice and the block taking effect (s.14): not found in the material the rider provided.\nWritten reasons within 24 hours of an immediate block (Rule 8 (G.O.Ms.No.18)): found in the material the rider provided. [check citation against G.O.Ms.No.18]\nWritten final decision after enquiry (Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\nNotice in a language the rider says they understand (s.12; Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\n\nRequests\n1. If a written notice with reasons was issued under s.14, please provide a copy, with its date.\n2. Please give the rider an opportunity to respond to the reasons, as part of a due enquiry under s.14.\n3. Under s.12, please state whether the decision was made or proposed by an automated system and whether a person reviewed it.\n4. Please acknowledge receipt of this complaint and share its reference number.\n\nPrepared with Hakku from material provided by the rider and reviewed by the caseworker named above. Not legal advice.",
     "source": "template",
-    "rulesSha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+    "rulesSha256": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e",
     "status": "verified",
     "verifier": {
      "ok": true,
@@ -1383,7 +1396,7 @@
   },
   "review": {
    "by": "caseworker:preview-caseworker",
-   "at": "2026-12-18T11:41:32.620750Z",
+   "at": "2026-12-19T16:40:55.821689Z",
    "identityMethod": "video_call",
    "judgments": {
     "reason_specific": {
@@ -1406,19 +1419,19 @@
   "events": [
    {
     "seq": 1,
-    "ts": "2026-12-18T11:41:31.990361Z",
+    "ts": "2026-12-19T16:40:55.326695Z",
     "actor": "caseworker:preview-caseworker",
     "action": "case_created",
     "data": {
      "synthetic": true,
      "label": "Srinu (dramatised)"
     },
-    "hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b",
+    "hash": "fc95c68e1c5d83ecfc6bda62e02e165c4d9e1f9f8b6cf6701b90fa01a90bd8cc",
     "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000"
    },
    {
     "seq": 2,
-    "ts": "2026-12-18T11:41:32.008002Z",
+    "ts": "2026-12-19T16:40:55.339534Z",
     "actor": "rider",
     "action": "consent_recorded",
     "data": {
@@ -1428,12 +1441,12 @@
       "te"
      ]
     },
-    "hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222",
-    "prev_hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b"
+    "hash": "52a689d3ffce02c8d2e3491a16c7127ce5e6918fbefce08a702b7425e5a00aa1",
+    "prev_hash": "fc95c68e1c5d83ecfc6bda62e02e165c4d9e1f9f8b6cf6701b90fa01a90bd8cc"
    },
    {
     "seq": 3,
-    "ts": "2026-12-18T11:41:32.027761Z",
+    "ts": "2026-12-19T16:40:55.354931Z",
     "actor": "rider",
     "action": "answers_recorded",
     "data": {
@@ -1443,58 +1456,69 @@
      "registration_status": "registered",
      "work_state": "TG"
     },
-    "hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854",
-    "prev_hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222"
+    "hash": "a5df42d80d8a9f95cbcb10a67d3119b3a6e0f45a79e6171de1fdc40b6417dfd1",
+    "prev_hash": "52a689d3ffce02c8d2e3491a16c7127ce5e6918fbefce08a702b7425e5a00aa1"
    },
    {
     "seq": 4,
-    "ts": "2026-12-18T11:41:32.049735Z",
+    "ts": "2026-12-19T16:40:55.372130Z",
     "actor": "rider",
     "action": "upload_requested",
     "data": {
-     "evidence_id": "ev_6919d16e50c3",
+     "evidence_id": "ev_2b4aabb4fc79",
      "type": "block_notice",
      "content_type": "image/png"
     },
-    "hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608",
-    "prev_hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854"
+    "hash": "50422162e309c4e9d1eaf118370fbbccd30ebe6234659ffc0bcf4ff13f6a5448",
+    "prev_hash": "a5df42d80d8a9f95cbcb10a67d3119b3a6e0f45a79e6171de1fdc40b6417dfd1"
    },
    {
     "seq": 5,
-    "ts": "2026-12-18T11:41:32.091867Z",
+    "ts": "2026-12-19T16:40:55.408296Z",
     "actor": "system:seal",
     "action": "evidence_sealed",
     "data": {
-     "evidence_id": "ev_6919d16e50c3",
-     "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+     "evidence_id": "ev_2b4aabb4fc79",
+     "sha256": "e497ca2f599a68685b917011c3b77b12b5d5da7fc2b6dcbd43d49517cf409706",
      "size": 70,
-     "version_id": "837a387d-26a3-47b3-b733-c528eb064509",
+     "version_id": "d29aeb5a-2fe9-414d-bf73-fd4dd6da1bb3",
      "lock_mode": "COMPLIANCE",
      "duplicate_of": null
     },
-    "hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10",
-    "prev_hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608"
+    "hash": "b311adfa5f1a514e78a4b3bdcfd1ff3e3453189fdf5d4da8c7f0798e546a7f0e",
+    "prev_hash": "50422162e309c4e9d1eaf118370fbbccd30ebe6234659ffc0bcf4ff13f6a5448"
    },
    {
     "seq": 6,
-    "ts": "2026-12-18T11:41:32.115619Z",
+    "ts": "2026-12-19T16:40:55.421059Z",
     "actor": "rider",
     "action": "submitted",
     "data": {
      "sealed": 1,
      "pending_at_submit": []
     },
-    "hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc",
-    "prev_hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10"
+    "hash": "493dc23596982bfa667c43006b63b6f2755cbbaf3c4d766c90e6f37057aeef37",
+    "prev_hash": "b311adfa5f1a514e78a4b3bdcfd1ff3e3453189fdf5d4da8c7f0798e546a7f0e"
    },
    {
     "seq": 7,
-    "ts": "2026-12-18T11:41:32.175654Z",
+    "ts": "2026-12-19T16:40:55.426971Z",
+    "actor": "system:rider_api",
+    "action": "pipeline_started",
+    "data": {
+     "already_existed": false
+    },
+    "hash": "da497f1b459e620e11b03f68c37fc9cf4575e477715bf43854cb322d7bb725d9",
+    "prev_hash": "493dc23596982bfa667c43006b63b6f2755cbbaf3c4d766c90e6f37057aeef37"
+   },
+   {
+    "seq": 8,
+    "ts": "2026-12-19T16:40:55.476917Z",
     "actor": "system:extract",
     "action": "evidence_read",
     "data": {
      "read": [
-      "ev_6919d16e50c3"
+      "ev_2b4aabb4fc79"
      ],
      "manual_entry": [],
      "proposed": [
@@ -1508,31 +1532,31 @@
      ],
      "instructions_in_evidence": []
     },
-    "hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427",
-    "prev_hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc"
-   },
-   {
-    "seq": 8,
-    "ts": "2026-12-18T11:41:32.195069Z",
-    "actor": "system:pipeline",
-    "action": "paused_for_rider_confirmation",
-    "data": {},
-    "hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6",
-    "prev_hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427"
+    "hash": "ff3b336c8958e5b4ffd9f71d899d9b7b186daa987729f58b8985092d6a81ebf1",
+    "prev_hash": "da497f1b459e620e11b03f68c37fc9cf4575e477715bf43854cb322d7bb725d9"
    },
    {
     "seq": 9,
-    "ts": "2026-12-18T11:41:32.219277Z",
+    "ts": "2026-12-19T16:40:55.491853Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_rider_confirmation",
+    "data": {},
+    "hash": "80800d81d9608fd15d623e4d6d785d83367198c44ed188c0a6e34276e7e1bd50",
+    "prev_hash": "ff3b336c8958e5b4ffd9f71d899d9b7b186daa987729f58b8985092d6a81ebf1"
+   },
+   {
+    "seq": 10,
+    "ts": "2026-12-19T16:40:55.516219Z",
     "actor": "rider",
     "action": "facts_confirmed",
     "data": {
      "claimed_exception": {
       "value": "none",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "effective_datetime": {
       "value": "2026-12-31T21:45",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "final_decision_present": {
       "value": false,
@@ -1540,27 +1564,27 @@
      },
      "notice_datetime": {
       "value": "2026-12-31T21:40",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "notice_language": {
       "value": "en",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "notice_present": {
       "value": true,
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "reason_text": {
       "value": "Your account has been deactivated due to multiple customer complaints.",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      }
     },
-    "hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1",
-    "prev_hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6"
+    "hash": "328d9632cba3a9cbad2bb071f41ecec609a1c886eef87c89f15a5fd794e07092",
+    "prev_hash": "80800d81d9608fd15d623e4d6d785d83367198c44ed188c0a6e34276e7e1bd50"
    },
    {
-    "seq": 10,
-    "ts": "2026-12-18T11:41:32.307136Z",
+    "seq": 11,
+    "ts": "2026-12-19T16:40:55.579445Z",
     "actor": "system:rules",
     "action": "rules_evaluated",
     "data": {
@@ -1569,7 +1593,7 @@
       "version": "0.1.0"
      },
      "applies": true,
-     "result_sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+     "result_sha256": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e",
      "not_found": [
       "seven_day_notice",
       "final_written_decision",
@@ -1577,12 +1601,12 @@
      ],
      "next_deadline": "2027-01-08"
     },
-    "hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517",
-    "prev_hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1"
+    "hash": "637c2585259d16047694f27efd81047e80b8cf9dbe3e7632ba3614e80acaccc4",
+    "prev_hash": "328d9632cba3a9cbad2bb071f41ecec609a1c886eef87c89f15a5fd794e07092"
    },
    {
-    "seq": 11,
-    "ts": "2026-12-18T11:41:32.375924Z",
+    "seq": 12,
+    "ts": "2026-12-19T16:40:55.635521Z",
     "actor": "system:draft",
     "action": "draft_prepared",
     "data": {
@@ -1592,12 +1616,12 @@
      ],
      "translation_model": null
     },
-    "hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19",
-    "prev_hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517"
+    "hash": "84028da89171dbfd352d9bae4702e7bca66d8651b86c9e5ed28c08c79b2b9ec5",
+    "prev_hash": "637c2585259d16047694f27efd81047e80b8cf9dbe3e7632ba3614e80acaccc4"
    },
    {
-    "seq": 12,
-    "ts": "2026-12-18T11:41:32.436947Z",
+    "seq": 13,
+    "ts": "2026-12-19T16:40:55.686939Z",
     "actor": "system:verifier",
     "action": "drafts_verified",
     "data": {
@@ -1606,21 +1630,21 @@
       "problems": []
      }
     },
-    "hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664",
-    "prev_hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19"
-   },
-   {
-    "seq": 13,
-    "ts": "2026-12-18T11:41:32.455522Z",
-    "actor": "system:pipeline",
-    "action": "paused_for_caseworker_approval",
-    "data": {},
-    "hash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309",
-    "prev_hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664"
+    "hash": "66a8f9b10a0f79629497cb9109110717efd77d00bbad8231fb33232a7bdba5ea",
+    "prev_hash": "84028da89171dbfd352d9bae4702e7bca66d8651b86c9e5ed28c08c79b2b9ec5"
    },
    {
     "seq": 14,
-    "ts": "2026-12-18T11:41:32.624775Z",
+    "ts": "2026-12-19T16:40:55.700692Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_caseworker_approval",
+    "data": {},
+    "hash": "bbe8fbcb21e8f5dfd43c0736e87a021963dd72fc2be41577bcc1682db8b9cfd1",
+    "prev_hash": "66a8f9b10a0f79629497cb9109110717efd77d00bbad8231fb33232a7bdba5ea"
+   },
+   {
+    "seq": 15,
+    "ts": "2026-12-19T16:40:55.825001Z",
     "actor": "caseworker:preview-caseworker",
     "action": "caseworker_approved",
     "data": {
@@ -1641,16 +1665,16 @@
      },
      "overrides": {},
      "packet_source": "template",
-     "rules_sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d"
+     "rules_sha256": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e"
     },
-    "hash": "6163c935163d36607d283d3549d85cda617fd1bfe43ee6f86be1872f67310d0b",
-    "prev_hash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309"
+    "hash": "e5fed85efb83ad4bdf9affaadc678905d3dc84556a6b60c777597b5b8aae73db",
+    "prev_hash": "bbe8fbcb21e8f5dfd43c0736e87a021963dd72fc2be41577bcc1682db8b9cfd1"
    }
   ],
   "chain": {
    "ok": true,
    "broken_at": null,
-   "count": 14
+   "count": 15
   }
  },
  "filed_example": {
@@ -1665,44 +1689,45 @@
    "synthetic": true,
    "label": "Srinu (dramatised)",
    "createdBy": "caseworker:preview-caseworker",
-   "linkExpiresAt": "2026-12-21T11:41:31.990361Z",
-   "expiresAt": 1798198891,
-   "caseId": "c_0994f572b3e849d79dde",
-   "createdAt": "2026-12-18T11:41:31.990361Z",
-   "updatedAt": "2026-12-18T11:41:32.837989Z",
-   "eventSeq": 16,
-   "lastEventHash": "af915f590232e477f929cc8cf837c7ff546df72e0e60e07bdff56e5e7fb689c1",
-   "consentAt": "2026-12-18T11:41:32.005527Z",
-   "unionAuthorisationAt": "2026-12-18T11:41:32.005527Z",
+   "linkExpiresAt": "2026-12-22T16:40:55.326695Z",
+   "expiresAt": 1798303255,
+   "caseId": "c_c2e92c12b3a048ac849f",
+   "createdAt": "2026-12-19T16:40:55.326695Z",
+   "updatedAt": "2026-12-19T16:40:55.982993Z",
+   "eventSeq": 17,
+   "lastEventHash": "5480d1b38f8f966fc9a04d8a2a218484907742ebb50b8b4478a281e48d8de236",
+   "consentAt": "2026-12-19T16:40:55.337656Z",
+   "unionAuthorisationAt": "2026-12-19T16:40:55.337656Z",
    "consentVersion": "consent-v1",
    "language": "te",
    "riderLanguages": [
     "te"
    ],
-   "submittedAt": "2026-12-18T11:41:32.111578Z",
+   "submittedAt": "2026-12-19T16:40:55.419005Z",
+   "pipelineStartedAt": "2026-12-19T16:40:55.424791Z",
    "pausedFor": "caseworker_approval",
-   "pausedAt": "2026-12-18T11:41:32.451263Z",
-   "riderConfirmedAt": "2026-12-18T11:41:32.216209Z",
-   "rulesDigest": "16aac2edec142a35335e47f5e7a69c77d6c687070407ff6c07bbd9495e6f93c9",
+   "pausedAt": "2026-12-19T16:40:55.697148Z",
+   "riderConfirmedAt": "2026-12-19T16:40:55.512696Z",
+   "rulesDigest": "048b763e8020cce7856f8290870ce814713f83e8d71fd20436eec2ae9c2e2d60",
    "nextDeadline": "2027-01-07",
-   "approvedAt": "2026-12-18T11:41:32.620750Z",
+   "approvedAt": "2026-12-19T16:40:55.821689Z",
    "approvedBy": "caseworker:preview-caseworker",
-   "identityVerifiedAt": "2026-12-18T11:41:32.620750Z",
+   "identityVerifiedAt": "2026-12-19T16:40:55.821689Z",
    "identityMethod": "video_call",
    "filedAt": "2027-01-04T11:20"
   },
   "status_label": "Filed (acknowledgement recorded)",
   "evidence": [
    {
-    "evidenceId": "ev_6919d16e50c3",
+    "evidenceId": "ev_2b4aabb4fc79",
     "type": "block_notice",
     "contentType": "image/png",
     "state": "sealed",
-    "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+    "sha256": "e497ca2f599a68685b917011c3b77b12b5d5da7fc2b6dcbd43d49517cf409706",
     "size": 70,
-    "sealedAt": "2026-12-18T11:41:32.088429Z",
+    "sealedAt": "2026-12-19T16:40:55.405630Z",
     "lockMode": "COMPLIANCE",
-    "retainUntil": "2026-12-19T11:41:32.086078Z",
+    "retainUntil": "2026-12-20T16:40:55.403601Z",
     "duplicateOf": null,
     "matchesDeviceHash": null,
     "rejectReason": null,
@@ -1716,15 +1741,15 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "claimed_exception": {
     "name": "claimed_exception",
     "value": "none",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "none",
     "changedFromProposal": false
    },
@@ -1734,15 +1759,15 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "effective_datetime": {
     "name": "effective_datetime",
     "value": "2026-12-31T21:45",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "2026-12-31T21:40",
     "changedFromProposal": true
    },
@@ -1752,7 +1777,7 @@
     "confirmed": true,
     "source": "caseworker_acknowledgement",
     "sourceEvidenceId": "caseworker_acknowledgement",
-    "confirmedAt": "2026-12-18T11:41:32.789368Z"
+    "confirmedAt": "2026-12-19T16:40:55.943488Z"
    },
    "final_decision_present": {
     "name": "final_decision_present",
@@ -1760,7 +1785,7 @@
     "source": "rider_confirmed",
     "sourceEvidenceId": "rider_statement",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": false,
     "changedFromProposal": false
    },
@@ -1768,9 +1793,9 @@
     "name": "notice_datetime",
     "value": "2026-12-31T21:40",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "2026-12-31T21:40",
     "changedFromProposal": false
    },
@@ -1778,9 +1803,9 @@
     "name": "notice_language",
     "value": "en",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "en",
     "changedFromProposal": false
    },
@@ -1788,9 +1813,9 @@
     "name": "notice_present",
     "value": true,
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": true,
     "changedFromProposal": false
    },
@@ -1800,15 +1825,15 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "reason_text": {
     "name": "reason_text",
     "value": "Your account has been deactivated due to multiple customer complaints.",
     "source": "rider_confirmed",
-    "sourceEvidenceId": "ev_6919d16e50c3",
+    "sourceEvidenceId": "ev_2b4aabb4fc79",
     "confirmed": true,
-    "confirmedAt": "2026-12-18T11:41:32.216209Z",
+    "confirmedAt": "2026-12-19T16:40:55.512696Z",
     "proposedValue": "Your account has been deactivated due to multiple customer complaints.",
     "changedFromProposal": false
    },
@@ -1818,7 +1843,7 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    },
    "work_state": {
     "name": "work_state",
@@ -1826,22 +1851,22 @@
     "source": "rider_answer",
     "sourceEvidenceId": "rider_answer",
     "confirmed": true,
-    "answeredAt": "2026-12-18T11:41:32.025111Z"
+    "answeredAt": "2026-12-19T16:40:55.352747Z"
    }
   },
   "proposals": {
    "claimed_exception": {
     "name": "claimed_exception",
     "value": "none",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "",
-    "confidence": "high",
+    "confidence": "low",
     "alternatives": []
    },
    "effective_datetime": {
     "name": "effective_datetime",
     "value": "2026-12-31T21:40",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "31 Dec, 9:40 PM",
     "confidence": "low",
     "note": "No separate start time shown; assumed the block started when the message came.",
@@ -1858,7 +1883,7 @@
    "notice_datetime": {
     "name": "notice_datetime",
     "value": "2026-12-31T21:40",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "31 Dec, 9:40 PM",
     "confidence": "low",
     "alternatives": []
@@ -1866,7 +1891,7 @@
    "notice_language": {
     "name": "notice_language",
     "value": "en",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "",
     "confidence": "high",
     "alternatives": []
@@ -1874,7 +1899,7 @@
    "notice_present": {
     "name": "notice_present",
     "value": true,
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "",
     "confidence": "high",
     "alternatives": []
@@ -1882,7 +1907,7 @@
    "reason_text": {
     "name": "reason_text",
     "value": "Your account has been deactivated due to multiple customer complaints.",
-    "source_evidence_id": "ev_6919d16e50c3",
+    "source_evidence_id": "ev_2b4aabb4fc79",
     "quote": "deactivated due to multiple customer complaints",
     "confidence": "high",
     "alternatives": []
@@ -1890,7 +1915,7 @@
   },
   "extractions": [
    {
-    "evidenceId": "ev_6919d16e50c3",
+    "evidenceId": "ev_2b4aabb4fc79",
     "status": "ok",
     "fields": {
      "document_kind": "block_notice",
@@ -1923,7 +1948,7 @@
      "claimed_exception": {
       "value": "none",
       "quote": "",
-      "confidence": "high"
+      "confidence": "low"
      },
      "message_language": {
       "value": "en",
@@ -2020,7 +2045,7 @@
       "rule_pack_version": "0.1.0",
       "detail": "2026-12-31 21:40 IST",
       "source_evidence_ids": [
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79"
       ]
      },
      {
@@ -2044,8 +2069,8 @@
       "verify_note": "Counted as the calendar-date difference in IST (notice Dec 24, effect Dec 31 = 7 days). A \"clear days\" reading would need 8. Confirm against the G.O. text.",
       "detail": "0 day(s) between notice (2026-12-31 21:40 IST) and block (2026-12-31 21:45 IST).",
       "source_evidence_ids": [
-       "ev_6919d16e50c3",
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79",
+       "ev_2b4aabb4fc79"
       ],
       "interval_days": 0,
       "required_days": 7
@@ -2060,7 +2085,7 @@
       "rule_pack_version": "0.1.0",
       "detail": "Reasons dated 2026-12-31 21:40 IST.",
       "source_evidence_ids": [
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79"
       ]
      },
      {
@@ -2084,7 +2109,7 @@
       "rule_pack_version": "0.1.0",
       "overridable": true,
       "source_evidence_ids": [
-       "ev_6919d16e50c3"
+       "ev_2b4aabb4fc79"
       ],
       "notice_language": "en",
       "rider_languages": [
@@ -2227,14 +2252,14 @@
      "contact": null
     }
    },
-   "sha256": "16aac2edec142a35335e47f5e7a69c77d6c687070407ff6c07bbd9495e6f93c9"
+   "sha256": "048b763e8020cce7856f8290870ce814713f83e8d71fd20436eec2ae9c2e2d60"
   },
   "drafts": {
    "en": {
     "language": "en",
     "text": "To: [Platform name] grievance redressal / Internal Dispute Resolution Committee\nFrom: [Rider's name], [Partner ID], [Phone number registered with the platform]\nThrough: [Caseworker name], [Union name]\nDate: [Date of filing]\nSubject: Complaint about the blocked ID of a gig worker in Telangana, under the Telangana Platform Based Gig Workers (Registration, Social Security and Welfare) Act, 2026\n\nWhat happened\nOn 31 Dec 2026, 21:40 IST, [Platform name] sent the rider a message stating that their ID was blocked.\nThe restriction took effect on 31 Dec 2026, 21:45 IST.\nThe reason given was: \"Your account has been deactivated due to multiple customer complaints.\"\n\nWhat the material provided shows\nWritten notice of the block (s.14): found in the material the rider provided.\nAt least 7 days between written notice and the block taking effect (s.14): not found in the material the rider provided.\nWritten reasons within 24 hours of an immediate block (Rule 8 (G.O.Ms.No.18)): found in the material the rider provided. [check citation against G.O.Ms.No.18]\nWritten final decision after enquiry (Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\nNotice in a language the rider says they understand (s.12; Rule 8 (G.O.Ms.No.18)): not found in the material the rider provided. [check citation against G.O.Ms.No.18]\n\nRequests\n1. If a written notice with reasons was issued under s.14, please provide a copy, with its date.\n2. Please give the rider an opportunity to respond to the reasons, as part of a due enquiry under s.14.\n3. Under s.12, please state whether the decision was made or proposed by an automated system and whether a person reviewed it.\n4. Please acknowledge receipt of this complaint and share its reference number.\n\nPrepared with Hakku from material provided by the rider and reviewed by the caseworker named above. Not legal advice.",
     "source": "template",
-    "rulesSha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+    "rulesSha256": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e",
     "status": "verified",
     "verifier": {
      "ok": true,
@@ -2250,7 +2275,7 @@
   },
   "review": {
    "by": "caseworker:preview-caseworker",
-   "at": "2026-12-18T11:41:32.620750Z",
+   "at": "2026-12-19T16:40:55.821689Z",
    "identityMethod": "video_call",
    "judgments": {
     "reason_specific": {
@@ -2275,25 +2300,25 @@
    "filedAt": "2027-01-04T11:20",
    "receivedAt": "2027-01-04T16:05",
    "recordedBy": "caseworker:preview-caseworker",
-   "recordedAt": "2026-12-18T11:41:32.789368Z",
+   "recordedAt": "2026-12-19T16:40:55.943488Z",
    "filedTo": ""
   },
   "events": [
    {
     "seq": 1,
-    "ts": "2026-12-18T11:41:31.990361Z",
+    "ts": "2026-12-19T16:40:55.326695Z",
     "actor": "caseworker:preview-caseworker",
     "action": "case_created",
     "data": {
      "synthetic": true,
      "label": "Srinu (dramatised)"
     },
-    "hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b",
+    "hash": "fc95c68e1c5d83ecfc6bda62e02e165c4d9e1f9f8b6cf6701b90fa01a90bd8cc",
     "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000"
    },
    {
     "seq": 2,
-    "ts": "2026-12-18T11:41:32.008002Z",
+    "ts": "2026-12-19T16:40:55.339534Z",
     "actor": "rider",
     "action": "consent_recorded",
     "data": {
@@ -2303,12 +2328,12 @@
       "te"
      ]
     },
-    "hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222",
-    "prev_hash": "d4a3957f09c127a8e3107e185aaf2524ee865ac7511c873ce3f3f5fd8813f54b"
+    "hash": "52a689d3ffce02c8d2e3491a16c7127ce5e6918fbefce08a702b7425e5a00aa1",
+    "prev_hash": "fc95c68e1c5d83ecfc6bda62e02e165c4d9e1f9f8b6cf6701b90fa01a90bd8cc"
    },
    {
     "seq": 3,
-    "ts": "2026-12-18T11:41:32.027761Z",
+    "ts": "2026-12-19T16:40:55.354931Z",
     "actor": "rider",
     "action": "answers_recorded",
     "data": {
@@ -2318,58 +2343,69 @@
      "registration_status": "registered",
      "work_state": "TG"
     },
-    "hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854",
-    "prev_hash": "bd7d0123d669d10afcb06f9f92d7257357c7b985a4f9a4be18b806c3f09ab222"
+    "hash": "a5df42d80d8a9f95cbcb10a67d3119b3a6e0f45a79e6171de1fdc40b6417dfd1",
+    "prev_hash": "52a689d3ffce02c8d2e3491a16c7127ce5e6918fbefce08a702b7425e5a00aa1"
    },
    {
     "seq": 4,
-    "ts": "2026-12-18T11:41:32.049735Z",
+    "ts": "2026-12-19T16:40:55.372130Z",
     "actor": "rider",
     "action": "upload_requested",
     "data": {
-     "evidence_id": "ev_6919d16e50c3",
+     "evidence_id": "ev_2b4aabb4fc79",
      "type": "block_notice",
      "content_type": "image/png"
     },
-    "hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608",
-    "prev_hash": "9423fb249001ac0324eae61babac5295cdd180b0900a4b8ebb584d2d7e3e1854"
+    "hash": "50422162e309c4e9d1eaf118370fbbccd30ebe6234659ffc0bcf4ff13f6a5448",
+    "prev_hash": "a5df42d80d8a9f95cbcb10a67d3119b3a6e0f45a79e6171de1fdc40b6417dfd1"
    },
    {
     "seq": 5,
-    "ts": "2026-12-18T11:41:32.091867Z",
+    "ts": "2026-12-19T16:40:55.408296Z",
     "actor": "system:seal",
     "action": "evidence_sealed",
     "data": {
-     "evidence_id": "ev_6919d16e50c3",
-     "sha256": "58f0eacb469c233864b4eb1579ad9c56152ebd2b7e4b459d3f096f6f4c5d18cc",
+     "evidence_id": "ev_2b4aabb4fc79",
+     "sha256": "e497ca2f599a68685b917011c3b77b12b5d5da7fc2b6dcbd43d49517cf409706",
      "size": 70,
-     "version_id": "837a387d-26a3-47b3-b733-c528eb064509",
+     "version_id": "d29aeb5a-2fe9-414d-bf73-fd4dd6da1bb3",
      "lock_mode": "COMPLIANCE",
      "duplicate_of": null
     },
-    "hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10",
-    "prev_hash": "9293c31b09bf2994e4447124b395e5a94d0a5fbacf922cfe76b6bfcb8209e608"
+    "hash": "b311adfa5f1a514e78a4b3bdcfd1ff3e3453189fdf5d4da8c7f0798e546a7f0e",
+    "prev_hash": "50422162e309c4e9d1eaf118370fbbccd30ebe6234659ffc0bcf4ff13f6a5448"
    },
    {
     "seq": 6,
-    "ts": "2026-12-18T11:41:32.115619Z",
+    "ts": "2026-12-19T16:40:55.421059Z",
     "actor": "rider",
     "action": "submitted",
     "data": {
      "sealed": 1,
      "pending_at_submit": []
     },
-    "hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc",
-    "prev_hash": "d5c59a1b639b4c5ee94ab7e711117c9029960b77697631a00f7507be33bebb10"
+    "hash": "493dc23596982bfa667c43006b63b6f2755cbbaf3c4d766c90e6f37057aeef37",
+    "prev_hash": "b311adfa5f1a514e78a4b3bdcfd1ff3e3453189fdf5d4da8c7f0798e546a7f0e"
    },
    {
     "seq": 7,
-    "ts": "2026-12-18T11:41:32.175654Z",
+    "ts": "2026-12-19T16:40:55.426971Z",
+    "actor": "system:rider_api",
+    "action": "pipeline_started",
+    "data": {
+     "already_existed": false
+    },
+    "hash": "da497f1b459e620e11b03f68c37fc9cf4575e477715bf43854cb322d7bb725d9",
+    "prev_hash": "493dc23596982bfa667c43006b63b6f2755cbbaf3c4d766c90e6f37057aeef37"
+   },
+   {
+    "seq": 8,
+    "ts": "2026-12-19T16:40:55.476917Z",
     "actor": "system:extract",
     "action": "evidence_read",
     "data": {
      "read": [
-      "ev_6919d16e50c3"
+      "ev_2b4aabb4fc79"
      ],
      "manual_entry": [],
      "proposed": [
@@ -2383,31 +2419,31 @@
      ],
      "instructions_in_evidence": []
     },
-    "hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427",
-    "prev_hash": "a17df5e00cf7b2185742f086d07f9e884f2c05d8888e272795853fd9c72503cc"
-   },
-   {
-    "seq": 8,
-    "ts": "2026-12-18T11:41:32.195069Z",
-    "actor": "system:pipeline",
-    "action": "paused_for_rider_confirmation",
-    "data": {},
-    "hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6",
-    "prev_hash": "21229bdf877f16f777322496ea6a4da596caf0774497bf150b52ec687e41a427"
+    "hash": "ff3b336c8958e5b4ffd9f71d899d9b7b186daa987729f58b8985092d6a81ebf1",
+    "prev_hash": "da497f1b459e620e11b03f68c37fc9cf4575e477715bf43854cb322d7bb725d9"
    },
    {
     "seq": 9,
-    "ts": "2026-12-18T11:41:32.219277Z",
+    "ts": "2026-12-19T16:40:55.491853Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_rider_confirmation",
+    "data": {},
+    "hash": "80800d81d9608fd15d623e4d6d785d83367198c44ed188c0a6e34276e7e1bd50",
+    "prev_hash": "ff3b336c8958e5b4ffd9f71d899d9b7b186daa987729f58b8985092d6a81ebf1"
+   },
+   {
+    "seq": 10,
+    "ts": "2026-12-19T16:40:55.516219Z",
     "actor": "rider",
     "action": "facts_confirmed",
     "data": {
      "claimed_exception": {
       "value": "none",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "effective_datetime": {
       "value": "2026-12-31T21:45",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "final_decision_present": {
       "value": false,
@@ -2415,27 +2451,27 @@
      },
      "notice_datetime": {
       "value": "2026-12-31T21:40",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "notice_language": {
       "value": "en",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "notice_present": {
       "value": true,
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      },
      "reason_text": {
       "value": "Your account has been deactivated due to multiple customer complaints.",
-      "source": "ev_6919d16e50c3"
+      "source": "ev_2b4aabb4fc79"
      }
     },
-    "hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1",
-    "prev_hash": "20e83510986f5c1416d0045c4afa10d530d820f999c1dea9e19ef6c4eb65b3b6"
+    "hash": "328d9632cba3a9cbad2bb071f41ecec609a1c886eef87c89f15a5fd794e07092",
+    "prev_hash": "80800d81d9608fd15d623e4d6d785d83367198c44ed188c0a6e34276e7e1bd50"
    },
    {
-    "seq": 10,
-    "ts": "2026-12-18T11:41:32.307136Z",
+    "seq": 11,
+    "ts": "2026-12-19T16:40:55.579445Z",
     "actor": "system:rules",
     "action": "rules_evaluated",
     "data": {
@@ -2444,7 +2480,7 @@
       "version": "0.1.0"
      },
      "applies": true,
-     "result_sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d",
+     "result_sha256": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e",
      "not_found": [
       "seven_day_notice",
       "final_written_decision",
@@ -2452,12 +2488,12 @@
      ],
      "next_deadline": "2027-01-08"
     },
-    "hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517",
-    "prev_hash": "0a5fa6c068e5e57c94bb2ad27bc81808ffd20e6df5db2dce6902c49a4d931ba1"
+    "hash": "637c2585259d16047694f27efd81047e80b8cf9dbe3e7632ba3614e80acaccc4",
+    "prev_hash": "328d9632cba3a9cbad2bb071f41ecec609a1c886eef87c89f15a5fd794e07092"
    },
    {
-    "seq": 11,
-    "ts": "2026-12-18T11:41:32.375924Z",
+    "seq": 12,
+    "ts": "2026-12-19T16:40:55.635521Z",
     "actor": "system:draft",
     "action": "draft_prepared",
     "data": {
@@ -2467,12 +2503,12 @@
      ],
      "translation_model": null
     },
-    "hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19",
-    "prev_hash": "5bdd2c3bb512e3aa154fe8d9686323446f717c09faaebbe8dc4837fc5f454517"
+    "hash": "84028da89171dbfd352d9bae4702e7bca66d8651b86c9e5ed28c08c79b2b9ec5",
+    "prev_hash": "637c2585259d16047694f27efd81047e80b8cf9dbe3e7632ba3614e80acaccc4"
    },
    {
-    "seq": 12,
-    "ts": "2026-12-18T11:41:32.436947Z",
+    "seq": 13,
+    "ts": "2026-12-19T16:40:55.686939Z",
     "actor": "system:verifier",
     "action": "drafts_verified",
     "data": {
@@ -2481,21 +2517,21 @@
       "problems": []
      }
     },
-    "hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664",
-    "prev_hash": "c548ee7793d4ce336b88d313c46f36ac33ee1d807222370ecf887e4b198eaa19"
-   },
-   {
-    "seq": 13,
-    "ts": "2026-12-18T11:41:32.455522Z",
-    "actor": "system:pipeline",
-    "action": "paused_for_caseworker_approval",
-    "data": {},
-    "hash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309",
-    "prev_hash": "15808f3136060c8f304548ce9593d52cb5993cfffbaac2b59ee66f808f4e9664"
+    "hash": "66a8f9b10a0f79629497cb9109110717efd77d00bbad8231fb33232a7bdba5ea",
+    "prev_hash": "84028da89171dbfd352d9bae4702e7bca66d8651b86c9e5ed28c08c79b2b9ec5"
    },
    {
     "seq": 14,
-    "ts": "2026-12-18T11:41:32.624775Z",
+    "ts": "2026-12-19T16:40:55.700692Z",
+    "actor": "system:pipeline",
+    "action": "paused_for_caseworker_approval",
+    "data": {},
+    "hash": "bbe8fbcb21e8f5dfd43c0736e87a021963dd72fc2be41577bcc1682db8b9cfd1",
+    "prev_hash": "66a8f9b10a0f79629497cb9109110717efd77d00bbad8231fb33232a7bdba5ea"
+   },
+   {
+    "seq": 15,
+    "ts": "2026-12-19T16:40:55.825001Z",
     "actor": "caseworker:preview-caseworker",
     "action": "caseworker_approved",
     "data": {
@@ -2516,14 +2552,14 @@
      },
      "overrides": {},
      "packet_source": "template",
-     "rules_sha256": "9776abe3e7ad05fa8136277b9b23d5c90ff0330392ff31512f3622ef54aa8f5d"
+     "rules_sha256": "8e8d0482f6dc592eb97a3fecd366048d1030f11574488eb9975fd38bcad85d5e"
     },
-    "hash": "6163c935163d36607d283d3549d85cda617fd1bfe43ee6f86be1872f67310d0b",
-    "prev_hash": "be706da287c995429fb74436c800f65f371660198ca8a84da098514b71ee4309"
+    "hash": "e5fed85efb83ad4bdf9affaadc678905d3dc84556a6b60c777597b5b8aae73db",
+    "prev_hash": "bbe8fbcb21e8f5dfd43c0736e87a021963dd72fc2be41577bcc1682db8b9cfd1"
    },
    {
-    "seq": 15,
-    "ts": "2026-12-18T11:41:32.793123Z",
+    "seq": 16,
+    "ts": "2026-12-19T16:40:55.947084Z",
     "actor": "caseworker:preview-caseworker",
     "action": "filing_acknowledgement_recorded",
     "data": {
@@ -2537,7 +2573,7 @@
        "version": "0.1.0"
       },
       "applies": true,
-      "result_sha256": "16aac2edec142a35335e47f5e7a69c77d6c687070407ff6c07bbd9495e6f93c9",
+      "result_sha256": "048b763e8020cce7856f8290870ce814713f83e8d71fd20436eec2ae9c2e2d60",
       "not_found": [
        "seven_day_notice",
        "final_written_decision",
@@ -2546,12 +2582,12 @@
       "next_deadline": "2027-01-07"
      }
     },
-    "hash": "5430c940008153c848d9570c749277b7c11a96280dcb1a4fecf18a28b98711c3",
-    "prev_hash": "6163c935163d36607d283d3549d85cda617fd1bfe43ee6f86be1872f67310d0b"
+    "hash": "70fe56d506157e3b860130e594190d83591a06a962b3b264d40474c54273a33d",
+    "prev_hash": "e5fed85efb83ad4bdf9affaadc678905d3dc84556a6b60c777597b5b8aae73db"
    },
    {
-    "seq": 16,
-    "ts": "2026-12-18T11:41:32.837989Z",
+    "seq": 17,
+    "ts": "2026-12-19T16:40:55.982993Z",
     "actor": "caseworker:preview-caseworker",
     "action": "reminders_scheduled",
     "data": {
@@ -2589,19 +2625,19 @@
       {
        "deadline_id": "idrc_acknowledgement",
        "kind": "demo",
-       "at": "2026-12-18T17:14:00"
+       "at": "2026-12-19T22:13:00"
       }
      ],
      "cancelled": []
     },
-    "hash": "af915f590232e477f929cc8cf837c7ff546df72e0e60e07bdff56e5e7fb689c1",
-    "prev_hash": "5430c940008153c848d9570c749277b7c11a96280dcb1a4fecf18a28b98711c3"
+    "hash": "5480d1b38f8f966fc9a04d8a2a218484907742ebb50b8b4478a281e48d8de236",
+    "prev_hash": "70fe56d506157e3b860130e594190d83591a06a962b3b264d40474c54273a33d"
    }
   ],
   "chain": {
    "ok": true,
    "broken_at": null,
-   "count": 16
+   "count": 17
   }
  }
 }
