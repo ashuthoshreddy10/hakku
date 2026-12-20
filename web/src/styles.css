@@ -155,7 +155,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   margin: 60px auto; animation: spin 0.9s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
 
 /* confirm facts */
 .fact {
@@ -403,15 +402,14 @@ details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   .band { padding: 48px 20px; }
 }
 
-/* Reduced motion: everything is shown in its final state, nothing moves. */
-@media (prefers-reduced-motion: reduce) {
-  .landing *, .landing *::before, .landing *::after { animation: none !important; transition: none !important; }
-  .rv, .motto span { opacity: 1 !important; transform: none !important; }
-  .flow-steps::before { transform: none; }
-  .ring-fill { stroke-dashoffset: 28; }
-  .ring-hand { transform: rotate(259deg); }
-  .hint { display: none; }
-}
+/* Still mode (the device asks for reduced motion, or the visitor paused the snow):
+   everything is shown in its final state, nothing moves. */
+.still .landing *, .still .landing *::before, .still .landing *::after { animation: none !important; transition: none !important; }
+.still .rv, .still .motto span { opacity: 1 !important; transform: none !important; }
+.still .flow-steps::before { transform: none; }
+.still .ring-fill { stroke-dashoffset: 28; }
+.still .ring-hand { transform: rotate(259deg); }
+.still .hint { display: none; }
 
 
 /* ---------- winter theme for every page ---------- */
@@ -502,10 +500,20 @@ body { background: #0a1424 radial-gradient(120% 60% at 70% 0%, #1d3a5e 0%, #0f20
   animation: shine 1.6s ease 0.6s 1 forwards;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .screen > *, .cw-main > *, .cw-grid .col > *, .file, .done-mark, .done-mark::after, .chip.on,
-  .steps > span.on, .file.sealed .icon, .status-pill::after, .primary::after { animation: none !important; }
-  .primary, .secondary, .big-choice, .chip, .type, .consent, .fact, .card { transition: none !important; }
-  .done-mark::after { display: none; }
-  .spinner { animation: spin 8s linear infinite !important; }
+.still .screen > *, .still .cw-main > *, .still .cw-grid .col > *, .still .file, .still .done-mark,
+.still .done-mark::after, .still .chip.on, .still .steps > span.on, .still .file.sealed .icon,
+.still .status-pill::after, .still .primary::after { animation: none !important; }
+.still .primary, .still .secondary, .still .big-choice, .still .chip, .still .type, .still .consent,
+.still .fact, .still .card { transition: none !important; }
+.still .done-mark::after { display: none; }
+.still .spinner { animation: spin 8s linear infinite !important; }
+
+/* the snow switch on the landing page */
+.motion-toggle {
+  position: absolute; top: 16px; left: 16px; z-index: 6; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.35); backdrop-filter: blur(4px);
 }
+.motion-toggle:hover { background: rgba(255, 255, 255, 0.18); }
+.motion-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.motion-toggle svg { width: 16px; height: 16px; }

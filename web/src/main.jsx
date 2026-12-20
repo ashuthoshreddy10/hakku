@@ -8,5 +8,8 @@ import "@fontsource/noto-sans-devanagari/400.css";
 import "@fontsource/noto-sans-devanagari/600.css";
 import "./styles.css";
 import App from "./App.jsx";
+import { applyMotion } from "./lib/winter.js";
+
+applyMotion();
 
 createRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);

@@ -2,8 +2,35 @@
 // and a wordmark that collects snow on the tops of its letters. Plain canvas, no dependencies.
 // Both stop when off screen or in a hidden tab, and draw a still frame under reduced motion.
 
-export const reducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+// Motion follows the device's "reduce motion" setting unless the visitor chose otherwise with
+// the snow switch on the landing page; that choice is kept in this browser only.
+const KEY = "hakku-motion";
+export const MOTION_EVENT = "hakku-motion";
+const osReduced = () =>
+  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+function choice() {
+  try { return window.localStorage.getItem(KEY); } catch { return null; }
+}
+export const reducedMotion = () => {
+  if (typeof window === "undefined") return true;
+  const c = choice();
+  return c === "off" || (c !== "on" && osReduced());
+};
+export function applyMotion() {
+  document.documentElement.classList.toggle("still", reducedMotion());
+}
+export function setMotion(on) {
+  try { window.localStorage.setItem(KEY, on ? "on" : "off"); } catch { /* private mode: this page only */ }
+  applyMotion();
+  window.dispatchEvent(new Event(MOTION_EVENT));
+}
+export function watchMotion(fn) {
+  const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const on = () => { applyMotion(); fn(reducedMotion()); };
+  window.addEventListener(MOTION_EVENT, on);
+  mq?.addEventListener?.("change", on);
+  return () => { window.removeEventListener(MOTION_EVENT, on); mq?.removeEventListener?.("change", on); };
+}
 
 function fitCanvas(canvas) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);

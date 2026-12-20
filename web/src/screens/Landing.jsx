@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { reveal, reducedMotion, startSnowCap, startSnowfall } from "../lib/winter.js";
+import { useEffect, useRef } from "react";
+import { reveal, startSnowCap, startSnowfall } from "../lib/winter.js";
+import { MotionToggle, useStill } from "./Winter.jsx";
 
 // The public landing page: a winter night in Hyderabad, snow that drifts away from your finger,
 // a wordmark that collects snow, and the case flow and AWS services revealed as you scroll.
@@ -76,20 +77,21 @@ function DeadlineRing() {
 export default function Landing({ preview, onPreview, tagline, season, footer }) {
   const snow = useRef(null);
   const mark = useRef(null);
-  const [still] = useState(reducedMotion);
+  const still = useStill();
 
-  useEffect(() => startSnowfall(snow.current), []);
+  useEffect(() => startSnowfall(snow.current), [still]);
   useEffect(() => {
     let stop = () => {}, live = true;
     // Wait for the web font so the letter tops are measured on the real glyphs.
     const go = () => { if (live) stop = startSnowCap(mark.current); };
     if (document.fonts?.ready) document.fonts.ready.then(go); else go();
     return () => { live = false; stop(); };
-  }, []);
+  }, [still]);
 
   return (
     <div className={`landing${still ? " still" : ""}`}>
       <section className="hero">
+        <MotionToggle />
         <canvas ref={snow} className="snow" aria-hidden="true" />
         <div className="fog f1" aria-hidden="true" /><div className="fog f2" aria-hidden="true" />
         <div className="moon" aria-hidden="true" />
