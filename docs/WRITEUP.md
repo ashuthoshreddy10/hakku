@@ -95,8 +95,9 @@ in ap-south-1; no cross-Region inference profile is used.
 
   Placeholders, dates, times and provisions are now all sent to the model as codes and the
   exact English text is put back, with regression tests that reproduce both failures. The
-  verifier itself was not loosened. **A Telugu packet has not yet passed on the live stack;**
-  the second fix still has to be deployed and run.
+  verifier itself was not loosened. After redeploying, a third synthetic case passed: the
+  Telugu packet is verified, written in Telugu, with "18 Dec 2026" and "21:40" exactly as in
+  the English.
 - The caseworker console signs in through Cognito; `/replay` and the rider link pages load in
   a headless browser with no errors.
 
