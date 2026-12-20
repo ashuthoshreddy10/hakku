@@ -34,7 +34,7 @@ https://main.dlk4dr37e4chv.amplifyapp.com/replay
 | SAM stack (DynamoDB, S3 Object Lock + KMS, Cognito, HTTP API, Step Functions, Scheduler) | **Deployed** to ap-south-1 (stack `hakku-demo`, 69 resources); passes `cfn-lint` and `sam validate --lint` |
 | Step Functions pipeline: read evidence (Bedrock) + transcribe -> rider confirms -> rules -> packet -> verify -> caseworker approves -> reminders; escalation on any timeout or failure | **Built, tested; run live end to end** with a synthetic case: real model output read the notice correctly, the rider confirmed, rules and packet ran, the case paused for the caseworker |
 | Rider fact confirmation, caseworker approval (identity check, judgments, overrides, edited packet re-verified), filing acknowledgement | **Built, tested** |
-| Deterministic English packet + verifier for packet and translation | **Built, tested** |
+| Deterministic English packet + verifier for packet and translation | **Built, tested; run live**: a Telugu packet passed the verifier on the deployed stack |
 | Deadline reminders (EventBridge Scheduler one-time schedules, 2-minute demo reminder on synthetic cases) | **Built, tested** with a fake scheduler |
 | Rider screens (language, consent, questions, upload + voice note, confirm facts) in Telugu, Hindi, English | **Built**; walked in headless Chromium; the same API calls were run against the deployed stack |
 | Judges' replay at `/replay` (no login; the synthetic case at three stages, read-only) | **Built**; checked in headless Chromium against a real-mode build |
@@ -118,12 +118,19 @@ sam build
 sam deploy
 ```
 
-Before deploying: confirm the Bedrock inference-profile IDs in the console (template
-parameters `ExtractModelId`, `DraftModelId`, `FallbackModelId`). The evidence bucket uses
+Full steps, including the frontend and teardown, are in `docs/DEPLOY.md`. The models are
+template parameters (`ExtractModelId`, `DraftModelId`, optional `FallbackModelId`); the demo
+uses `qwen.qwen3-vl-235b-a22b-instruct` for both. The evidence bucket uses
 Object Lock in **compliance mode** for the demo: locked objects cannot be deleted by
 anyone until retention ends, so the bucket is retained on stack deletion.
 
 ### Web app (`web/`)
+
+Landing page (`/`): a winter night over Hyderabad, drawn with canvas and CSS (no animation
+libraries): snow that drifts away from the cursor or finger and settles on the wordmark, and
+the case flow and AWS services revealed on scroll. Every page shares the snowy header. Motion
+follows the device's "reduce motion" setting, and a **Turn snow on / Pause snow** switch lets
+the visitor choose.
 
 Rider flow: choose language, consent and union authorisation, five short questions
 (including "any earlier warning?"), add screenshots and a voice note, send. Each file is
@@ -150,10 +157,9 @@ fixed examples and say so.
 - Telugu and Hindi interface strings are **draft translations**; have a fluent speaker
   review them. The legal consent text is English-only until reviewed translations exist,
   and the screen says so.
-- Amplify Hosting: `amplify.yml` builds `web/`. Add a rewrite rule in the Amplify console
-  so `/r/<case>` serves `index.html`: source
-  `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>`,
-  target `/index.html`, type `200 (Rewrite)`.
+- Amplify Hosting: the demo is a manual deployment (a zipped `web/dist`); `amplify.yml` is
+  for a GitHub-connected app instead. Either way, add the rewrite rule so `/r/<case>` serves
+  `index.html`. Steps in `docs/DEPLOY.md`.
 
 ### Intake design
 
@@ -214,8 +220,9 @@ failures. It has been checked with a dry run; **no model has been scored yet**. 
   those routes are shown as information only.
 - Hakku cannot see the platform's side of a case.
 - All demo cases are synthetic and labelled "SYNTHETIC CASE: dramatised".
-- The Bedrock model IDs are unconfirmed and no real model output has been seen yet, so
-  extraction and translation quality is unmeasured until the evaluation set runs.
+- The model has run live on synthetic cases only (it read the notice correctly, and the
+  Telugu packet passed the verifier), but extraction accuracy is unmeasured until the
+  evaluation set runs.
 - The identity check is a recorded caseworker attestation, simulated in the demo.
 
 ## AI tools used

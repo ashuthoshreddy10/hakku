@@ -96,7 +96,6 @@ export default function Landing({ preview, onPreview, tagline, season, footer })
         <div className="fog f1" aria-hidden="true" /><div className="fog f2" aria-hidden="true" />
         <div className="moon" aria-hidden="true" />
         <div className="hero-inner">
-          <p className="eyebrow">Winter Hacks 2026 · Hyderabad</p>
           <h1 className="sr-only">Hakku</h1>
           <canvas ref={mark} className="wordmark" aria-hidden="true" />
           <p className="te-word" lang="te" aria-hidden="true">హక్కు · “right”</p>

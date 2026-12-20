@@ -23,6 +23,9 @@ English narration. Srinu speaks Telugu with English subtitles. Every case is syn
    cut that line rather than estimate.
 3. Have a fluent Telugu speaker check the subtitles and the on-screen Telugu strings.
 4. Check the final cut is under 3:00 and plays signed out (YouTube unlisted).
+5. If the recording computer has animations turned off (Windows: Accessibility -> Visual
+   effects -> Animation effects), the site starts still: click **Turn snow on** at the top
+   left of the landing page first.
 
 ## Never say
 

@@ -88,14 +88,47 @@ aws cognito-idp admin-add-user-to-group --region ap-south-1 --user-pool-id <User
 
 ## 4. Frontend on Amplify Hosting
 
-1. Amplify console (ap-south-1) -> Create new app -> GitHub -> this repo, branch `main`.
-   Amplify reads `amplify.yml` (app root `web`); confirm the monorepo root is `web`.
-2. Environment variables: `VITE_API_URL` = the `ApiUrl` output, `VITE_USER_POOL_ID` =
-   `UserPoolId`, `VITE_USER_POOL_CLIENT_ID` = `UserPoolClientId`.
-3. Rewrites and redirects -> add: source
+The demo uses a **manual deployment** (no GitHub connection, so no token is needed).
+
+1. Create the app and its branch once:
+
+```bash
+aws amplify create-app --region ap-south-1 --name hakku-demo --platform WEB
+```
+
+```bash
+aws amplify create-branch --region ap-south-1 --app-id <appId> --branch-name main --stage PRODUCTION --no-enable-auto-build
+```
+
+2. Add the rewrite rule (Amplify console -> Hosting -> Rewrites and redirects): source
    `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>`,
-   target `/index.html`, type `200 (Rewrite)`.
-4. Once it has a URL, lock the API and the upload bucket to it. Command-line overrides
+   target `/index.html`, type `200 (Rewrite)`. A manual deployment ignores `amplify.yml`, so
+   also copy its four security headers into Hosting -> Custom headers.
+3. Build with the stack's outputs (in `web/`), then zip the **contents** of `dist`, so
+   `index.html` sits at the root of the zip:
+
+```bash
+VITE_API_URL=<ApiUrl> VITE_USER_POOL_ID=<UserPoolId> VITE_USER_POOL_CLIENT_ID=<UserPoolClientId> npm run build
+```
+
+4. Upload and release it. `create-deployment` returns a `jobId` and a short-lived
+   `zipUploadUrl`; PUT the zip to that URL, then start the job:
+
+```bash
+aws amplify create-deployment --region ap-south-1 --app-id <appId> --branch-name main
+```
+
+```bash
+curl -X PUT -H "Content-Type: application/zip" --upload-file site.zip "<zipUploadUrl>"
+```
+
+```bash
+aws amplify start-deployment --region ap-south-1 --app-id <appId> --branch-name main --job-id <jobId>
+```
+
+   (With a GitHub-connected app instead, Amplify builds from `amplify.yml`, app root `web`,
+   using the same three `VITE_` variables as environment variables.)
+5. Once it has a URL, lock the API and the upload bucket to it. Command-line overrides
    replace the ones in `samconfig.toml`, so repeat all of them:
 
 ```bash
