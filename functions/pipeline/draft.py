@@ -53,22 +53,29 @@ def _code(i: int) -> str:
     return letters[i] if i < 26 else letters[i // 26 - 1] + letters[i % 26]
 
 
-def mask_placeholders(text: str) -> tuple[str, dict[str, str]]:
-    """Swap each [placeholder] for a code such as <<PH_A>> before translation, so the model has
-    nothing inside the brackets to translate. Same placeholder, same code."""
+# What the model must not touch, in the order it is hidden: placeholders first (they can hold
+# numbers), then whole dates (so their day and year are not split), then times and provisions.
+_PROTECTED = (V.PLACEHOLDER, V.DATE, V.TIME, V.PROVISION)
+
+
+def mask_invariants(text: str) -> tuple[str, dict[str, str]]:
+    """Swap each placeholder, date, time and provision for a code such as <<PH_A>> before
+    translation. The model has nothing to translate or reformat inside them (a live run wrote
+    18 Dec 2026 as a Telugu date). Same text, same code."""
     codes: dict[str, str] = {}
 
     def sub(m: re.Match) -> str:
-        ph = m.group(0)
-        if ph not in codes:
-            codes[ph] = _code(len(codes))
-        return f"<<PH_{codes[ph]}>>"
-    masked = V.PLACEHOLDER.sub(sub, text)
-    return masked, {code: ph for ph, code in codes.items()}
+        tok = m.group(0)
+        if tok not in codes:
+            codes[tok] = _code(len(codes))
+        return f"<<PH_{codes[tok]}>>"
+    for pattern in _PROTECTED:
+        text = pattern.sub(sub, text)
+    return text, {code: tok for tok, code in codes.items()}
 
 
-def unmask_placeholders(text: str, codes: dict[str, str]) -> str:
-    """Put the exact English placeholders back. A code the model dropped or changed stays missing,
+def unmask_invariants(text: str, codes: dict[str, str]) -> str:
+    """Put the exact English text back. A code the model dropped or changed stays missing,
     and the verifier then rejects the translation."""
     return _CODE.sub(lambda m: codes.get(m.group(1), m.group(0)), text)
 
@@ -87,14 +94,14 @@ def handler(event, context):
     translated = None
     if lang in LANG_NAMES:
         try:
-            masked, codes = mask_placeholders(pk["text"])
+            masked, codes = mask_invariants(pk["text"])
             r = bedrock.call_tool(system=system_prompt(lang), content=[{"text": masked}], tool=TOOL,
                                   models=bedrock.models("DRAFT_MODEL_ID"), max_tokens=4000,
                                   deadline=deadline, read_timeout=bedrock.DRAFT_READ_TIMEOUT)
             text = r["input"].get("translation")
             if not isinstance(text, str) or not text.strip():
                 raise bedrock.ModelError("the model returned no translation text")
-            text = unmask_placeholders(text, codes)
+            text = unmask_invariants(text, codes)
             translated = r["model"]
             puts.append({"item": {"PK": f"CASE#{case_id}", "SK": f"DRAFT#{lang}", "language": lang,
                                   "text": text, "source": "translation",

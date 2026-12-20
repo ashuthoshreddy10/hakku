@@ -87,10 +87,16 @@ in ap-south-1; no cross-Region inference profile is used.
   upload to S3 (sealed with Object Lock), submit, Step Functions, evidence read by Qwen3 VL on
   Bedrock Mantle from the Lambda's own IAM role (one call, about 2,200 tokens, 3.2 s), rider
   confirmation, the rule engine, the English packet (verified) and the pause for the caseworker.
-- The live run found a real bug: the model translated the words inside placeholders such as
-  `[Caseworker name]`, so the verifier rejected the Telugu packet (the English one stood, as
-  designed). Placeholders are now sent to the model as codes and restored exactly, with
-  regression tests that reproduce the failure.
+- The live runs found two real bugs in the Telugu translation. Both times the verifier caught
+  them and rejected the Telugu packet; the English packet stood, as designed.
+  1. The model translated the words inside placeholders such as `[Caseworker name]`.
+  2. After that was fixed and redeployed, the model wrote dates in Telugu order, for example
+     "18 Dec 2026" as "2026 డిసెంబర్ 18", so the dates no longer matched the English.
+
+  Placeholders, dates, times and provisions are now all sent to the model as codes and the
+  exact English text is put back, with regression tests that reproduce both failures. The
+  verifier itself was not loosened. **A Telugu packet has not yet passed on the live stack;**
+  the second fix still has to be deployed and run.
 - The caseworker console signs in through Cognito; `/replay` and the rider link pages load in
   a headless browser with no errors.
 
@@ -110,7 +116,7 @@ in ap-south-1; no cross-Region inference profile is used.
 
 ## Testing and evaluation
 
-- 421 Python tests: the rule engine's mechanics, calendars, the status machine, intake
+- 424 Python tests: the rule engine's mechanics, calendars, the status machine, intake
   security (wrong links, consent before upload, file-signature checks, locked objects), the
   whole pipeline on moto with Bedrock faked, the packet verifier, caseworker approval and
   filing, reminders. Web: unit tests plus headless-browser walkthroughs of every rider and

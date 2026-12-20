@@ -215,9 +215,16 @@ def test_draft_and_verify(steps):
 
 
 def test_translation_that_changes_a_date_is_rejected(steps):
-    steps["replies"]["translate"] = lambda t: t.replace("31 Dec 2026", "30 Dec 2026", 1)
+    """Dates reach the model as codes; a model that writes a different date in place of the
+    code for 31 Dec 2026 is still caught by the verifier."""
+    import draft
+    from hakku_rules import packet as P
     cid, *_ = confirmed(steps)
     steps["rules"].handler({"case_id": cid}, None)
+    rules = steps["store"].items(cid, "RULES#latest")[0]
+    _, codes = draft.mask_invariants(P.build(rules["result"], rules["facts"])["text"])
+    code = next(f"<<PH_{c}>>" for c, tok in codes.items() if tok == "31 Dec 2026")
+    steps["replies"]["translate"] = lambda t: t.replace(code, "30 Dec 2026", 1)
     steps["draft"].handler({"case_id": cid}, None)
     out = steps["draft"].verify_handler({"case_id": cid}, None)
     assert out["verified"]["te"] is False
@@ -255,18 +262,18 @@ def test_translation_that_loses_a_placeholder_code_is_still_rejected(steps):
     assert steps["store"].items(cid, "DRAFT#te")[0]["status"] == "rejected"
 
 
-def test_placeholder_masking_round_trip():
+def test_masking_round_trip():
     import draft
     text = "Name: [Rider's name]. Platform: [Platform name]. Again [Platform name]. See [check citation against G.O.Ms.No.18]."
-    masked, codes = draft.mask_placeholders(text)
+    masked, codes = draft.mask_invariants(text)
     assert "[" not in masked and "18" not in masked  # numbers inside placeholders are hidden too
     assert masked.count("<<PH_B>>") == 2 and len(codes) == 3
-    assert draft.unmask_placeholders(masked, codes) == text
-    assert draft.unmask_placeholders(masked.replace("<<PH_A>>", "<< PH_A >>"), codes) == text  # spacing tolerated
-    assert draft.unmask_placeholders("<<PH_Z>>", codes) == "<<PH_Z>>"  # unknown code is left for the verifier
+    assert draft.unmask_invariants(masked, codes) == text
+    assert draft.unmask_invariants(masked.replace("<<PH_A>>", "<< PH_A >>"), codes) == text  # spacing tolerated
+    assert draft.unmask_invariants("<<PH_Z>>", codes) == "<<PH_Z>>"  # unknown code is left for the verifier
     many = " ".join(f"[p{i}]" for i in range(30))
-    m2, c2 = draft.mask_placeholders(many)
-    assert len(c2) == 30 and draft.unmask_placeholders(m2, c2) == many
+    m2, c2 = draft.mask_invariants(many)
+    assert len(c2) == 30 and draft.unmask_invariants(m2, c2) == many
 
 
 def test_draft_passes_its_deadline_and_english_stands_without_time(steps, monkeypatch):
@@ -561,3 +568,45 @@ def test_reminder_plan_mechanics():
     assert [(e["deadline_id"], e["kind"]) for e in p] == [("b", "before"), ("b", "due"), ("b", "demo")]
     demo = datetime.fromisoformat(p[-1]["at"]).replace(tzinfo=R.TZ)
     assert 120 <= (demo - now).total_seconds() <= 180
+
+
+def test_model_that_rewrites_dates_in_telugu_no_longer_breaks_the_translation(steps):
+    """Live regression: the deployed model wrote "18 Dec 2026" as "2026 \u0c21\u0c3f\u0c38\u0c46\u0c02\u0c2c\u0c30\u0c4d 18",
+    so the verifier reported the dates missing and rejected the Telugu packet. Dates, times and
+    provisions now reach the model as codes, and the exact English text is put back."""
+    import re
+    sent = []
+    months = {"Dec": "\u0c21\u0c3f\u0c38\u0c46\u0c02\u0c2c\u0c30\u0c4d", "Jan": "\u0c1c\u0c28\u0c35\u0c30\u0c3f"}
+
+    def model(text):
+        sent.append(text)
+        # what the live model did: year first, Telugu month name, day last
+        return re.sub(r"\b(\d{1,2}) (Dec|Jan) (\d{4})\b", lambda m: f"{m[3]} {months[m[2]]} {m[1]}", text)
+    steps["replies"]["translate"] = model
+    cid, *_ = confirmed(steps)
+    steps["rules"].handler({"case_id": cid}, None)
+    steps["draft"].handler({"case_id": cid}, None)
+    assert not re.search(r"\b\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b", sent[0])
+    assert not re.search(r"\b\d{1,2}:\d{2}\b", sent[0]) and not re.search(r"\bs\.\s?\d", sent[0])
+    out = steps["draft"].verify_handler({"case_id": cid}, None)
+    assert out["verified"] == {"en": True, "te": True}
+
+
+def test_the_same_rewrite_without_masking_is_rejected():
+    """The verifier itself is unchanged: a Telugu-ordered date still fails it."""
+    from hakku_rules import verify as V
+    src = "Blocked on 18 Dec 2026 at 21:40 under s.14."
+    bad = "2026 \u0c21\u0c3f\u0c38\u0c46\u0c02\u0c2c\u0c30\u0c4d 18 21:40 s.14"
+    r = V.verify_translation(src, bad)
+    assert not r["ok"] and any(p.startswith("dates missing") for p in r["problems"])
+
+
+def test_masking_hides_dates_times_and_provisions():
+    import draft
+    text = "On 18 Dec 2026 at 21:40 the block began (s.14, Rule 8). Reply by 2 Jan 2027. [Rider's name] on 18 Dec 2026."
+    masked, codes = draft.mask_invariants(text)
+    for tok in ("18 Dec 2026", "21:40", "s.14", "Rule 8", "2 Jan 2027", "[Rider's name]"):
+        assert tok not in masked and tok in codes.values()
+    assert masked.count(next(f"<<PH_{c}>>" for c, t in codes.items() if t == "18 Dec 2026")) == 2
+    assert draft.unmask_invariants(masked, codes) == text
+
